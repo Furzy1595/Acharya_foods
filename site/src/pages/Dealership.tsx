@@ -1,4 +1,5 @@
 import { content } from '../content';
+import { FormPage, FormTitle } from '../components/FormPage';
 import { Heading } from '../components/Heading';
 import { InquiryForm } from '../components/InquiryForm';
 import { Benefits } from './Home';
@@ -6,24 +7,29 @@ import { Benefits } from './Home';
 export function Dealership() {
   const { dealership, nepali } = content;
   return (
-    <section className="section page-top">
-      <div className="container split">
-        <div>
+    <FormPage
+      formId="apply"
+      side={
+        <>
           <Heading as="h1" np={nepali?.dealership}>
             {dealership.title}
           </Heading>
-          <p className="lead">{dealership.intro}</p>
-          <a className="btn btn-primary jump-to-form" href="#apply">
+          <p className="lead mt-5">{dealership.intro}</p>
+          <a className="btn btn-primary mt-6 lg:hidden" href="#apply">
             Fill in the application
           </a>
-          <Benefits />
-        </div>
-        <div className="form-card" id="apply">
-          <h2>{dealership.formTitle}</h2>
-          <p>{dealership.formIntro}</p>
+          <div className="mt-8">
+            <Benefits />
+          </div>
+        </>
+      }
+      form={
+        <>
+          <FormTitle>{dealership.formTitle}</FormTitle>
+          <p className="mb-6 text-ink-soft">{dealership.formIntro}</p>
           <InquiryForm type="dealer" />
-        </div>
-      </div>
-    </section>
+        </>
+      }
+    />
   );
 }

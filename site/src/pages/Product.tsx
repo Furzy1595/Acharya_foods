@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { categoryName, findProduct, products } from '../content';
 import { Heading } from '../components/Heading';
 import { Picture } from '../components/Picture';
@@ -22,59 +22,72 @@ export function ProductPage() {
 
   return (
     <>
-      <section className="section page-top product">
-        <div className="container">
-          <nav className="crumbs" aria-label="You are here">
+      <section className="py-10 sm:py-14">
+        <div className="wrap">
+          <nav className="mb-8 flex flex-wrap items-center gap-2 text-base" aria-label="You are here">
             <Link to="/products/">Products</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true" className="text-ink-soft">
+              /
+            </span>
             <Link to={`/products/category/${product.category}/`}>{categoryName(product.category)}</Link>
           </nav>
-          <div className="product__inner">
-            <div className="product__photo">
-              <Picture file={product.image} alt={`${product.name} — Acharya Foods`} sizes="(min-width: 900px) 520px, 100vw" eager />
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="relative self-start overflow-hidden rounded-[2rem] bg-tint">
+              <Picture
+                file={product.image}
+                alt={`${product.name} — Acharya Foods`}
+                sizes="(min-width: 1024px) 560px, 100vw"
+                eager
+                className="aspect-square w-full object-cover"
+              />
               <PriceSeal price={product.price} large />
             </div>
-            <div className="product__text">
-              {product.badge && <p className="product__badge">{product.badge}</p>}
-              <h1 className="product__title">
+            <div className="lg:pt-4">
+              {product.badge && (
+                <p className="inline-block rounded-full bg-mustard px-4 py-1 font-semibold text-forest">{product.badge}</p>
+              )}
+              <h1 className="mt-4 flex flex-col gap-1">
                 {product.nameNp && (
-                  <span className="product__np" lang="ne">
+                  <span className="text-[clamp(2.75rem,8vw,4.5rem)] leading-[1.05] text-chilli" lang="ne">
                     {product.nameNp}
                   </span>
                 )}
-                <span className="product__en">{product.name}</span>
+                <span className="text-[2rem] text-ink sm:text-[2.5rem]">{product.name}</span>
               </h1>
-              {product.pack && <p className="product__pack">{product.pack}</p>}
-              <p className="lead">{product.description}</p>
+              {product.pack && <p className="mt-2 font-semibold text-ink-soft">{product.pack}</p>}
+              <p className="lead mt-5">{product.description}</p>
               {product.ingredients && product.ingredients.length > 0 && (
                 <>
-                  <p className="product__label">What goes into the jar</p>
-                  <ul className="chips">
+                  <p className="mt-8 mb-3 font-semibold">What goes into the jar</p>
+                  <ul className="flex flex-wrap gap-2">
                     {product.ingredients.map((x) => (
-                      <li key={x.text}>
-                        <span lang="ne">{x.np}</span> {x.text}
+                      <li key={x.text} className="rounded-full bg-mustard-soft px-4 py-1.5">
+                        <span lang="ne" className="font-display">
+                          {x.np}
+                        </span>{' '}
+                        <span className="text-ink-soft">{x.text}</span>
                       </li>
                     ))}
                   </ul>
                 </>
               )}
-              <div className="button-row">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <Link to={`/contact/?product=${product.slug}`} className="btn btn-primary">
                   Ask about this product
                 </Link>
-                <Link to="/dealership/" className="btn btn-quiet">
+                <Link to="/dealership/" className="btn btn-outline">
                   Stock it in your shop
                 </Link>
               </div>
-              <p className="product__note">No artificial colours, flavours or preservatives.</p>
+              <p className="mt-6 border-l-4 border-mustard pl-4 text-ink-soft">No artificial colours, flavours or preservatives.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section section--rule">
-        <div className="container">
-          <div className="section-head">
+      <section className="border-t border-line py-16 sm:py-20">
+        <div className="wrap">
+          <div className="mb-10">
             <Heading np={related.length > 0 ? CATEGORY_NP[product.category] : undefined}>
               {related.length > 0 ? `More ${categoryName(product.category).toLowerCase()}` : 'More from our kitchen'}
             </Heading>

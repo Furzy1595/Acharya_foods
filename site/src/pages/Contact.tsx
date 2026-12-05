@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import { content } from '../content';
+import { FormPage, FormTitle } from '../components/FormPage';
 import { Heading } from '../components/Heading';
 import { InquiryForm } from '../components/InquiryForm';
 import { ContactDetails } from './Home';
@@ -13,24 +14,26 @@ export function Contact() {
   useEffect(() => setProductSlug(params.get('product') ?? undefined), [params]);
 
   return (
-    <section className="section page-top">
-      <div className="container split">
-        <div>
+    <FormPage
+      side={
+        <>
           <Heading as="h1" np={nepali?.contact}>
             {contact.title}
           </Heading>
-          <p className="lead">{contact.intro}</p>
+          <p className="lead mt-5">{contact.intro}</p>
           <ContactDetails />
-          <p className="aside-note">
+          <p className="mt-8 text-ink-soft">
             A problem with something you bought? <Link to="/support/">Tell us here</Link>. Want to sell our products?{' '}
             <Link to="/dealership/">Apply for dealership</Link>.
           </p>
-        </div>
-        <div className="form-card">
-          <h2>Send a message</h2>
+        </>
+      }
+      form={
+        <>
+          <FormTitle>Send a message</FormTitle>
           <InquiryForm type="customer" productSlug={productSlug} />
-        </div>
-      </div>
-    </section>
+        </>
+      }
+    />
   );
 }

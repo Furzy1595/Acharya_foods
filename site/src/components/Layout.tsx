@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo.png';
-import scene from '../assets/nepal-footer.svg';
 import { categories, content, digits } from '../content';
 import { seoFor } from '../seo';
 import { CloseIcon, MenuIcon, PhoneIcon } from './Icons';
@@ -14,11 +13,17 @@ const NAV = [
   { to: '/contact/', label: 'Contact' },
 ];
 
+const navLink = ({ isActive }: { isActive: boolean }) =>
+  `block rounded-full px-4 py-2 text-base font-semibold no-underline transition-colors hover:bg-mustard-soft hover:text-ink ${
+    isActive ? 'active bg-mustard-soft text-ink' : 'text-ink'
+  }`;
+
 export function Layout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const { site, contact, social } = content;
   const tel = `tel:${digits(contact.phone)}`;
+  const onDealership = location.pathname.startsWith('/dealership');
 
   // New page: close the phone menu, set the tab title, go to the top (or to the part asked for).
   useEffect(() => {
@@ -53,101 +58,128 @@ export function Layout() {
 
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a
+        className="absolute -top-16 left-2 z-50 rounded-full bg-forest px-4 py-2 font-semibold text-white no-underline focus:top-2"
+        href="#main"
+      >
         Skip to the page
       </a>
-      <header className="site-header">
-        <div className="container site-header__inner">
-          <Link to="/" className="brand">
-            <img src={logo} alt={`${site.name}, home`} width={900} height={591} />
+
+      <header className="site-header sticky top-0 z-40 bg-white/95 backdrop-blur">
+        <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
+          <Link to="/" className="shrink-0">
+            <img src={logo} alt={`${site.name}, home`} width={900} height={591} className="h-12 w-auto lg:h-14" />
           </Link>
-          <nav id="site-nav" className={`site-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main">
-            <ul>
+
+          <nav
+            id="site-nav"
+            aria-label="Main"
+            className={`${
+              menuOpen ? 'block' : 'hidden'
+            } absolute inset-x-0 top-full border-b border-line bg-white px-5 pb-5 pt-2 shadow-[0_12px_24px_-16px_rgb(15_42_27/0.35)] lg:static lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+          >
+            <ul className="flex flex-col gap-1 lg:flex-row lg:items-center">
               {NAV.map((item) => (
                 <li key={item.to}>
                   {item.hash ? (
-                    <Link to={item.to} onClick={() => setMenuOpen(false)}>
+                    <Link to={item.to} onClick={() => setMenuOpen(false)} className={navLink({ isActive: false })}>
                       {item.label}
                     </Link>
                   ) : (
-                    <NavLink to={item.to}>{item.label}</NavLink>
+                    <NavLink to={item.to} className={navLink}>
+                      {item.label}
+                    </NavLink>
                   )}
                 </li>
               ))}
             </ul>
           </nav>
-          <div className="site-header__actions">
-            <a className="call-button" href={tel}>
+
+          <div className="flex items-center gap-2">
+            <a href={tel} className="btn btn-primary min-h-11 px-4 sm:px-5">
               <PhoneIcon />
-              <span className="call-button__word">Call</span>
-              <span className="call-button__number">{contact.phone}</span>
+              <span className="sm:hidden">Call</span>
+              <span className="hidden sm:inline">{contact.phone}</span>
             </a>
             <button
               type="button"
-              className="menu-button"
+              className="inline-flex size-11 items-center justify-center rounded-full border-2 border-line text-ink lg:hidden"
               aria-expanded={menuOpen}
               aria-controls="site-nav"
               onClick={() => setMenuOpen((open) => !open)}
             >
               {menuOpen ? <CloseIcon /> : <MenuIcon />}
-              <span className="visually-hidden">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+              <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
             </button>
           </div>
         </div>
+        <div className="dhaka" aria-hidden="true" />
       </header>
 
       <main id="main">
         <Outlet />
       </main>
 
-      <footer className="site-footer">
-        <div className="container site-footer__grid">
+      <footer className="site-footer bg-forest text-white/85">
+        <div className="dhaka" aria-hidden="true" />
+        <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.3fr]">
           <div>
-            <img className="site-footer__logo" src={logo} alt={site.name} width={900} height={591} loading="lazy" />
-            <p>{site.footerBlurb}</p>
+            <p className="font-display text-3xl text-white">{site.name}</p>
             {site.taglineNp && (
-              <p className="site-footer__np" lang="ne">
+              <p className="mt-1 font-display text-xl text-mustard" lang="ne">
                 {site.taglineNp}
               </p>
             )}
+            <p className="mt-4 max-w-xs">{site.footerBlurb}</p>
           </div>
           <nav aria-label="Footer">
-            <h2 className="site-footer__heading">Explore</h2>
-            <ul className="site-footer__links">
+            <h2 className="mb-3 text-xl text-mustard">Explore</h2>
+            <ul className="space-y-1.5">
               <li>
-                <Link to="/">Home</Link>
+                <Link className="text-white/85 no-underline hover:text-white hover:underline" to="/">
+                  Home
+                </Link>
               </li>
               {NAV.map((item) => (
                 <li key={item.to}>
-                  <Link to={item.to}>{item.label}</Link>
+                  <Link className="text-white/85 no-underline hover:text-white hover:underline" to={item.to}>
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
           </nav>
           <nav aria-label="Our products">
-            <h2 className="site-footer__heading">Our products</h2>
-            <ul className="site-footer__links site-footer__links--one">
+            <h2 className="mb-3 text-xl text-mustard">Our products</h2>
+            <ul className="space-y-1.5">
               {categories.map((c) => (
                 <li key={c.slug}>
-                  <Link to={`/products/category/${c.slug}/`}>{c.seoName ?? c.name}</Link>
+                  <Link className="text-white/85 no-underline hover:text-white hover:underline" to={`/products/category/${c.slug}/`}>
+                    {c.seoName ?? c.name}
+                  </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <div>
-            <h2 className="site-footer__heading">Get in touch</h2>
+          <div className="space-y-2">
+            <h2 className="mb-3 text-xl text-mustard">Get in touch</h2>
             <p>
-              Give us a call or WhatsApp us at <a href={tel}>{contact.phone}</a>
+              Call or WhatsApp{' '}
+              <a className="font-semibold text-white hover:text-mustard" href={tel}>
+                {contact.phone}
+              </a>
             </p>
             <p>
-              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              <a className="break-all text-white hover:text-mustard" href={`mailto:${contact.email}`}>
+                {contact.email}
+              </a>
             </p>
             <p>{contact.addressLine}</p>
             {socials.length > 0 && (
-              <ul className="site-footer__social">
+              <ul className="flex flex-wrap gap-3 pt-2">
                 {socials.map((s) => (
                   <li key={s.label}>
-                    <a href={s.url} rel="noopener">
+                    <a className="text-white hover:text-mustard" href={s.url} rel="noopener">
                       {s.label}
                     </a>
                   </li>
@@ -156,24 +188,28 @@ export function Layout() {
             )}
           </div>
         </div>
-        <img className="site-footer__scene" src={scene} alt="" aria-hidden="true" loading="lazy" />
-        <div className="site-footer__bottom">
-          <div className="container site-footer__bottom-inner">
+        <div className="site-footer__bottom border-t border-white/15">
+          <div className="wrap flex flex-col gap-1 py-5 text-sm sm:flex-row sm:justify-between">
             <span>
               © {__BUILD_YEAR__} {site.name}. All rights reserved.
             </span>
-            <span>Made with care in Chitwan, Nepal</span>
+            <span>Made with care in {site.place}</span>
           </div>
         </div>
       </footer>
+      {/* Room for the phone bar, so it never covers the end of the page. */}
+      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-forest md:hidden" aria-hidden="true" />
 
       {/* Phones: the two things people come for, always under the thumb. */}
-      <nav className="mobile-bar" aria-label="Quick contact">
-        <a className="mobile-bar__call" href={tel}>
+      <nav
+        className="mobile-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-line bg-white px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] md:hidden"
+        aria-label="Quick contact"
+      >
+        <a className="btn btn-primary min-h-12" href={tel}>
           <PhoneIcon /> Call us
         </a>
-        <Link className="mobile-bar__msg" to={location.pathname.startsWith('/dealership') ? '/contact/' : '/dealership/'}>
-          {location.pathname.startsWith('/dealership') ? 'Send a message' : 'Become a dealer'}
+        <Link className="btn btn-mustard min-h-12" to={onDealership ? '/contact/' : '/dealership/'}>
+          {onDealership ? 'Send a message' : 'Become a dealer'}
         </Link>
       </nav>
     </>
