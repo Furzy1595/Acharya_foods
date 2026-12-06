@@ -1,34 +1,54 @@
 /**
- * The top of the footer: the Himalaya at night-green dusk, with a river winding down from the
- * mountains. Every layer fades into the footer's own green, so the scene and the footer are one.
+ * The top of the footer: the Himalaya at dusk above the hills, and a river finding its way down.
+ * Ridgelines are grown from a few hand-placed peaks (seeded, so every build draws the same range).
+ * Every layer settles into the footer's own green, so scene and footer read as one.
  */
-const FAR: [number, number][] = [
-  [0, 196], [70, 166], [120, 180], [200, 112], [240, 132], [300, 74], [345, 114], [390, 100],
-  [470, 152], [540, 124], [610, 66], [650, 90], [700, 44], [760, 104], [820, 90], [900, 138],
-  [960, 104], [1030, 54], [1080, 94], [1120, 80], [1200, 134], [1270, 98], [1330, 124], [1400, 88], [1440, 104],
-];
-/** Peaks (by index in FAR) that carry snow. */
-const SNOWY = [3, 5, 10, 12, 17, 23];
+type Pt = [number, number];
 
-function snowCap(i: number) {
-  const [px, py] = FAR[i];
-  const [lx, ly] = FAR[i - 1];
-  const [rx, ry] = FAR[i + 1];
-  const depth = Math.min(ly - py, ry - py) * 0.55;
-  const at = (x: number, y: number, d: number) => [px + ((x - px) * d) / (y - py), py + d];
-  const [l1x, l1y] = at(lx, ly, depth);
-  const [r1x, r1y] = at(rx, ry, depth);
-  const [, l2y] = at(lx, ly, depth * 0.6);
-  const [, r2y] = at(rx, ry, depth * 0.7);
-  const f = (n: number) => n.toFixed(1);
-  // A ragged lower edge, like snow giving way to rock.
-  return `M${px} ${py} L${f(r1x)} ${f(r1y)} L${f(px + (r1x - px) * 0.45)} ${f(r2y)} L${f(px + (r1x - px) * 0.2)} ${f(py + depth * 0.9)} L${f(px - (px - l1x) * 0.15)} ${f(l2y)} L${f(px - (px - l1x) * 0.5)} ${f(py + depth * 0.95)} L${f(l1x)} ${f(l1y)}Z`;
+function rng(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-/** The river: a band that meanders along two curves and widens as it comes towards you. */
-const RIVER = [
-  [[704, 238], [672, 247], [592, 254], [604, 270]],
-  [[604, 270], [614, 284], [748, 290], [742, 326]],
+/** A natural ridgeline through the given peaks and saddles (midpoint displacement). */
+function ridge(points: Pt[], roughness: number, seed: number, floor: number) {
+  const rand = rng(seed);
+  const out: Pt[] = [points[0]];
+  const split = (a: Pt, b: Pt, depth: number) => {
+    if (depth === 0) {
+      out.push(b);
+      return;
+    }
+    const len = b[0] - a[0];
+    const m: Pt = [(a[0] + b[0]) / 2 + (rand() - 0.5) * len * 0.15, (a[1] + b[1]) / 2 + (rand() - 0.5) * len * roughness];
+    split(a, m, depth - 1);
+    split(m, b, depth - 1);
+  };
+  for (let i = 1; i < points.length; i++) split(points[i - 1], points[i], 4);
+  return `M${out.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')} L1440 ${floor} L0 ${floor}Z`;
+}
+
+const FAR = ridge(
+  [[0, 132], [120, 104], [200, 118], [300, 66], [380, 100], [470, 88], [560, 116], [660, 58], [720, 74], [792, 34], [880, 94], [975, 78], [1060, 50], [1140, 92], [1230, 108], [1320, 70], [1440, 100]],
+  0.32,
+  7,
+  260,
+);
+const MID = ridge(
+  [[0, 170], [140, 150], [270, 172], [390, 142], [520, 168], [640, 152], [760, 182], [900, 156], [1040, 174], [1180, 144], [1300, 166], [1440, 152]],
+  0.22,
+  19,
+  260,
+);
+
+/** The river: a band along two curves, widening as it comes towards you. */
+const RIVER: Pt[][] = [
+  [[640, 194], [720, 196], [880, 199], [866, 210]],
+  [[866, 210], [852, 222], [690, 226], [736, 262]],
 ];
 function riverPath() {
   const pts: { lx: number; ly: number; rx: number; ry: number }[] = [];
@@ -44,8 +64,7 @@ function riverPath() {
       const dx = d.reduce((a, k, j) => a + k * p[j][0], 0);
       const dy = d.reduce((a, k, j) => a + k * p[j][1], 0);
       const len = Math.hypot(dx, dy) || 1;
-      const g = (s + t) / RIVER.length;
-      const w = 1 + 30 * g ** 1.7;
+      const w = 0.4 + 14 * ((s + t) / RIVER.length) ** 1.8;
       pts.push({ lx: x - (dy / len) * w, ly: y + (dx / len) * w, rx: x + (dy / len) * w, ry: y - (dx / len) * w });
     }
   });
@@ -54,48 +73,37 @@ function riverPath() {
   const right = [...pts].reverse().map((q) => `${f(q.rx)} ${f(q.ry)}`);
   return `M${left.join(' L')} L${right.join(' L')}Z`;
 }
-
-const farPath = `M${FAR.map(([x, y]) => `${x} ${y}`).join(' L')} L1440 320 L0 320Z`;
+const RIVER_PATH = riverPath();
 
 export function NepalScene() {
   return (
     <svg
-      className="block aspect-[9/2] min-h-[160px] w-full"
-      viewBox="0 0 1440 320"
+      className="block aspect-[1440/260] min-h-[130px] w-full"
+      viewBox="0 0 1440 260"
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
       focusable="false"
     >
       <defs>
-        <linearGradient id="ns-far" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5d8068" />
-          <stop offset="0.75" stopColor="#10261a" />
-        </linearGradient>
-        <linearGradient id="ns-mid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3a5d46" />
-          <stop offset="0.8" stopColor="#10261a" />
-        </linearGradient>
-        <linearGradient id="ns-hill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#26473a" />
+        {/* One snowline for the whole range: high peaks are white, lower ones are rock. */}
+        <linearGradient id="ns-far" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="230">
+          <stop offset="0" stopColor="#eef3ef" />
+          <stop offset="0.14" stopColor="#d6e2da" />
+          <stop offset="0.3" stopColor="#5e7f69" />
+          <stop offset="0.62" stopColor="#24402f" />
           <stop offset="1" stopColor="#10261a" />
         </linearGradient>
-        <linearGradient id="ns-near" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1a3828" />
+        <linearGradient id="ns-mid" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="250">
+          <stop offset="0" stopColor="#2a4a37" />
           <stop offset="1" stopColor="#10261a" />
         </linearGradient>
-        <linearGradient id="ns-snow" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0.35" />
+        <linearGradient id="ns-hill" gradientUnits="userSpaceOnUse" x1="0" y1="196" x2="0" y2="260">
+          <stop offset="0" stopColor="#1b3727" />
+          <stop offset="1" stopColor="#10261a" />
         </linearGradient>
-        <linearGradient id="ns-river" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e4f2ee" stopOpacity="0.95" />
-          <stop offset="0.5" stopColor="#a6cfc5" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#6c9f92" stopOpacity="0.75" />
-        </linearGradient>
-        <linearGradient id="ns-mist" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.07" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        <linearGradient id="ns-river" gradientUnits="userSpaceOnUse" x1="0" y1="188" x2="0" y2="262">
+          <stop offset="0" stopColor="#dbe9e3" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#8fb8ad" stopOpacity="0.2" />
         </linearGradient>
         <linearGradient id="ns-fade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#10261a" stopOpacity="0" />
@@ -103,41 +111,11 @@ export function NepalScene() {
         </linearGradient>
       </defs>
 
-      {/* the Himalaya */}
-      <path d={farPath} fill="url(#ns-far)" />
-      <g fill="url(#ns-snow)">
-        {SNOWY.map((i) => (
-          <path key={i} d={snowCap(i)} />
-        ))}
-      </g>
-
-      {/* mist in the valleys */}
-      <rect x="0" y="150" width="1440" height="90" fill="url(#ns-mist)" />
-
-      {/* the front range */}
-      <path
-        d="M0 226 L80 200 L150 214 L250 176 L330 204 L420 186 L520 220 L600 202 L680 232 L780 206 L860 226 L960 192 L1060 216 L1150 186 L1250 220 L1340 200 L1440 214 L1440 320 L0 320Z"
-        fill="url(#ns-mid)"
-      />
-
-      {/* rolling hills */}
-      <path
-        d="M0 262 C150 238 300 242 440 256 C560 268 630 252 700 244 C780 236 860 254 980 262 C1120 270 1280 240 1440 250 L1440 320 L0 320Z"
-        fill="url(#ns-hill)"
-      />
-
-      {/* the river, from the mountains to the plains */}
-      <path
-        d={riverPath()}
-        fill="url(#ns-river)"
-      />
-      <g fill="none" stroke="#ffffff" strokeLinecap="round" opacity="0.45">
-        <path d="M640 256 C626 260 618 266 620 272" strokeWidth="1.3" />
-        <path d="M672 288 C700 292 724 298 738 306" strokeWidth="1.8" />
-      </g>
-
-      {/* everything settles into the footer */}
-      <rect x="0" y="262" width="1440" height="58" fill="url(#ns-fade)" />
+      <path d={FAR} fill="url(#ns-far)" />
+      <path d={MID} fill="url(#ns-mid)" />
+      <path d="M0 214 C180 198 340 204 520 214 C640 221 700 206 760 198 C860 188 980 210 1120 214 C1260 218 1360 202 1440 206 L1440 260 L0 260Z" fill="url(#ns-hill)" />
+      <path d={RIVER_PATH} fill="url(#ns-river)" />
+      <rect y="214" width="1440" height="46" fill="url(#ns-fade)" />
     </svg>
   );
 }
