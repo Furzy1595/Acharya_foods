@@ -77,8 +77,21 @@ function relayAddress(): string {
   return to && relay ? relay + encodeURIComponent(to) : '';
 }
 
-/** True when a form can send by itself (business system or email relay). */
-export const isConnected = () => apiBase() !== '' || relayAddress() !== '';
+/**
+ * The Google Apps Script web app that sends forms from the business's own Gmail
+ * (see docs/apps-script/README.md). Put its address here, or in "forms.gmailScript" in content/site.json.
+ */
+const GMAIL_SCRIPT = '';
+
+export function gmailScript(): string {
+  const env = import.meta.env.VITE_GMAIL_SCRIPT as string | undefined;
+  if (env === 'off') return '';
+  const forms = content.forms as typeof content.forms & { gmailScript?: string };
+  return (env || forms?.gmailScript || GMAIL_SCRIPT).trim();
+}
+
+/** True when a form can send by itself (business system, own Gmail or email relay). */
+export const isConnected = () => apiBase() !== '' || gmailScript() !== '' || relayAddress() !== '';
 
 const TIMEOUT_MS = 15_000;
 
@@ -87,6 +100,11 @@ export async function sendInquiry(
   meta: { page: string; startedAt: number; trap: string },
 ): Promise<SendResult> {
   if (apiBase()) return sendToSystem(inquiry, meta);
+  if (gmailScript()) {
+    const sent = await sendByGmail(inquiry, meta);
+    // FormSubmit is the backup if Google cannot be reached.
+    if (sent.ok || sent.reason === 'refused' || !relayAddress()) return sent;
+  }
   if (relayAddress()) return sendByEmail(inquiry, meta);
   return { ok: false, reason: 'not-connected' };
 }
@@ -102,6 +120,39 @@ async function post(url: string, body: unknown): Promise<Response> {
       signal: controller.signal,
       body: JSON.stringify(body),
     });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Sends the form to the Gmail script. It is posted as plain text, because Google's web apps do not
+ * answer the browser's "may I send JSON?" check; the script reads the JSON from the text.
+ */
+async function sendByGmail(inquiry: Inquiry, meta: { page: string; startedAt: number; trap: string }): Promise<SendResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25_000);
+  try {
+    const response = await fetch(gmailScript(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      credentials: 'omit',
+      redirect: 'follow',
+      signal: controller.signal,
+      body: JSON.stringify({
+        ...inquiry,
+        lines: inquiryLines(inquiry),
+        page: meta.page,
+        website: meta.trap,
+        elapsedMs: Date.now() - meta.startedAt,
+      }),
+    });
+    const body = (await response.json().catch(() => ({}))) as { ok?: boolean; reference?: string; refused?: boolean; error?: string };
+    if (response.ok && body.ok) return { ok: true, reference: body.reference, via: 'email' };
+    if (body.refused) return { ok: false, reason: 'refused', message: body.error };
+    return { ok: false, reason: 'unreachable' };
+  } catch {
+    return { ok: false, reason: 'unreachable' };
   } finally {
     clearTimeout(timer);
   }
