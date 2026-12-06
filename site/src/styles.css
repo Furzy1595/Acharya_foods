@@ -1,45 +1,44 @@
 @import 'tailwindcss';
-@import '@fontsource/baloo-2/600.css';
-@import '@fontsource/baloo-2/700.css';
-@import '@fontsource/baloo-2/800.css';
-@import '@fontsource/mukta/400.css';
-@import '@fontsource/mukta/600.css';
-@import '@fontsource/mukta/700.css';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/noto-serif-devanagari/index.css';
+@import '@fontsource/hind/400.css';
+@import '@fontsource/hind/500.css';
+@import '@fontsource/hind/600.css';
+@import '@fontsource/hind/700.css';
 
-/* Acharya Foods.
-   Products are the heroes: each one is cut out of its photo and stands on a soft coloured
-   "stage" in its category's colour, like a jar on a shop shelf under a warm light.
-   - Night green for the hero and the dark bands; mustard for light and for actions on dark.
-   - Chilli red for prices and the Nepali words people come for.
-   - One family for headings in both scripts (Baloo 2, round and confident, made for Devanagari),
-     Mukta for everything you read. */
+/* Acharya Foods: a warm kitchen.
+   Cream like a cotton cloth, chilli red for what matters, turmeric for warmth,
+   and cocoa brown, the colour of roasted spice, for the dark bands.
+   The logo's leaf green is kept for links and small touches.
+   Headings are set in a soft, old-style serif (Fraunces) with a matching Devanagari serif,
+   so Nepali and English read as one voice; Hind is clear and friendly for reading. */
 @theme {
-  --color-night: #10261a;
-  --color-night-2: #183424;
-  --color-mustard: #f2b321;
-  --color-mustard-soft: #fdf0c9;
-  --color-mustard-deep: #c98d0a;
-  --color-chilli: #b3261e;
-  --color-chilli-deep: #8e1c16;
-  --color-leaf: #0e6b2e;
-  --color-leaf-deep: #0a5223;
-  --color-forest: #10261a;
-  --color-ink: #142a1d;
-  --color-ink-soft: #4b5b50;
-  --color-line: #e3e6df;
+  --color-cream: #fbf6ee;
+  --color-cocoa: #2a1a12;
+  --color-cocoa-2: #3d271c;
+  --color-mustard: #e9a71e;
+  --color-mustard-soft: #fbecc6;
+  --color-mustard-deep: #b97c08;
+  --color-chilli: #b2301c;
+  --color-chilli-deep: #8a2212;
+  --color-leaf: #2f6b3b;
+  --color-leaf-deep: #22512c;
+  --color-ink: #2a1a12;
+  --color-ink-soft: #5b4a3f;
+  --color-line: #e8dccb;
   --color-paper: #ffffff;
-  --color-tint: #f3f5f0;
-  --color-wheat: #ecdcb4;
+  --color-tint: #f3e8d6;
+  --color-wheat: #eadbb8;
 
   /* Stages: the soft colour behind a product, by category. */
-  --color-stage-pickles: #f8dcd2;
-  --color-stage-spices: #fbe6a9;
-  --color-stage-flour: #efe4cc;
-  --color-stage-snacks: #d8ead2;
-  --color-stage-seasoning: #dfe7ee;
+  --color-stage-pickles: #f6d9cb;
+  --color-stage-spices: #f7e2ae;
+  --color-stage-flour: #eee1c7;
+  --color-stage-snacks: #e3e6c8;
+  --color-stage-seasoning: #eadfd2;
 
-  --font-display: 'Baloo 2', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-sans: 'Mukta', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', 'Noto Serif Devanagari Variable', Georgia, serif;
+  --font-sans: 'Hind', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --container-page: 78rem;
 }
@@ -50,12 +49,13 @@
     scroll-padding-top: 6rem;
   }
   body {
-    @apply bg-paper font-sans text-[1.0625rem] leading-relaxed text-ink antialiased;
+    @apply bg-cream font-sans text-[1.0625rem] leading-relaxed text-ink antialiased;
   }
   h1,
   h2,
   h3 {
-    @apply font-display font-extrabold leading-[1.05] tracking-[-0.01em] text-balance;
+    @apply font-display font-semibold leading-[1.08] tracking-[-0.015em] text-balance;
+    font-optical-sizing: auto;
   }
   a {
     @apply text-leaf underline decoration-1 underline-offset-[0.2em];
@@ -87,31 +87,31 @@
 
   /* A warm light behind products on dark backgrounds. */
   .glow {
-    background: radial-gradient(closest-side, rgb(242 179 33 / 0.55), rgb(242 179 33 / 0.18) 55%, transparent 100%);
+    background: radial-gradient(closest-side, rgb(233 167 30 / 0.5), rgb(233 167 30 / 0.15) 55%, transparent 100%);
   }
 
   /* A product cut-out standing on its stage, with a shadow on the floor. */
   .cutout {
-    filter: drop-shadow(0 18px 18px rgb(16 38 26 / 0.28)) drop-shadow(0 4px 4px rgb(16 38 26 / 0.18));
+    filter: drop-shadow(0 18px 18px rgb(42 26 18 / 0.26)) drop-shadow(0 4px 4px rgb(42 26 18 / 0.16));
   }
 
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 font-display text-[1.05rem] font-bold no-underline transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 font-sans text-[1.05rem] font-semibold no-underline transition-colors;
   }
   .btn-primary {
-    @apply bg-leaf text-white hover:bg-leaf-deep hover:text-white;
+    @apply bg-chilli text-white hover:bg-chilli-deep hover:text-white;
   }
   .btn-ink {
-    @apply bg-night text-white hover:bg-night-2 hover:text-white;
+    @apply bg-cocoa text-white hover:bg-cocoa-2 hover:text-white;
   }
   .btn-outline {
     @apply border-2 border-current bg-transparent text-ink hover:bg-ink hover:text-white;
   }
   .btn-mustard {
-    @apply bg-mustard text-night hover:bg-mustard-soft hover:text-night;
+    @apply bg-mustard text-cocoa hover:bg-mustard-soft hover:text-cocoa;
   }
   .btn-ghost-light {
-    @apply border-2 border-white/40 bg-transparent text-white hover:border-white hover:bg-white hover:text-night;
+    @apply border-2 border-white/40 bg-transparent text-white hover:border-white hover:bg-white hover:text-cocoa;
   }
   .btn[disabled] {
     @apply cursor-wait opacity-70;
@@ -122,11 +122,11 @@
   }
 
   .chip {
-    @apply inline-flex min-h-11 items-center rounded-full bg-tint px-5 font-display text-base font-semibold text-ink no-underline transition-colors hover:bg-mustard-soft hover:text-ink;
+    @apply inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 font-sans text-base font-semibold text-ink no-underline transition-colors hover:bg-mustard-soft hover:text-ink;
   }
   .chip[aria-pressed='true'],
   .chip.active {
-    @apply bg-night text-white hover:bg-night hover:text-white;
+    @apply border-cocoa bg-cocoa text-white hover:bg-cocoa hover:text-white;
   }
 
   /* Forms */
@@ -137,7 +137,7 @@
   .field input,
   .field select,
   .field textarea {
-    @apply block w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base text-ink transition-colors focus:border-leaf focus:outline-none;
+    @apply block w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base text-ink transition-colors focus:border-chilli focus:outline-none;
   }
   .field textarea {
     @apply resize-y;
@@ -158,7 +158,7 @@
   }
 
   .faq summary {
-    @apply flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-lg font-bold;
+    @apply flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-lg font-semibold;
   }
   .faq summary::-webkit-details-marker {
     display: none;

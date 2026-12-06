@@ -298,7 +298,7 @@ export function InquiryForm({ type, productSlug }: Props) {
           </legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {products.map((p) => (
-              <label key={p.slug} className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-line bg-white px-3 py-2.5 has-[:checked]:border-leaf has-[:checked]:bg-mustard-soft">
+              <label key={p.slug} className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-line bg-white px-3 py-2.5 has-[:checked]:border-chilli has-[:checked]:bg-mustard-soft">
                 <input
                   type="checkbox"
                   className="mt-1 size-5 accent-leaf"

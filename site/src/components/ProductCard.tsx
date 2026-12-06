@@ -15,7 +15,7 @@ export function PriceSeal({ price, large = false, inverse = false }: { price?: n
       <span className={`leading-none font-semibold ${large ? 'text-lg' : 'text-xs'}`} lang="ne">
         रु
       </span>
-      <span className={`leading-none font-extrabold ${large ? 'text-4xl' : 'text-xl'}`} lang="ne">
+      <span className={`leading-none font-bold ${large ? 'text-4xl' : 'text-xl'}`} lang="ne">
         {npDigits(price)}
       </span>
       {large && <span className="mt-1 font-sans text-sm leading-none font-semibold">Rs {price}</span>}
@@ -42,13 +42,13 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="mt-4 flex items-start justify-between gap-3 px-1">
           <div>
             {product.nameNp && (
-              <p className="font-display text-2xl leading-tight font-bold text-ink group-hover:text-chilli" lang="ne">
+              <p className="font-display text-2xl leading-tight font-semibold text-ink group-hover:text-chilli" lang="ne">
                 {product.nameNp}
               </p>
             )}
             <p className="font-semibold text-ink-soft group-hover:underline">{product.name}</p>
           </div>
-          {hasPrice && <p className="shrink-0 rounded-full bg-tint px-3 py-1 font-display text-lg font-bold text-ink">Rs {product.price}</p>}
+          {hasPrice && <p className="shrink-0 rounded-full border border-line bg-white px-3 py-1 font-display text-lg font-semibold text-ink">Rs {product.price}</p>}
         </div>
       </Link>
     </li>

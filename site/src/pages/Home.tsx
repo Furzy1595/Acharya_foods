@@ -17,33 +17,34 @@ export function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-night text-white">
+      <section className="relative overflow-hidden">
         <div className="wrap grid items-center gap-6 pt-12 pb-10 sm:pt-16 lg:min-h-[40rem] lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pt-10 lg:pb-12">
           <div className="relative z-10">
             {hero.eyebrowNp && (
-              <p className="font-display text-xl font-semibold text-mustard sm:text-2xl" lang="ne">
+              <p className="inline-flex items-center gap-3 font-display text-lg font-medium text-ink-soft sm:text-xl" lang="ne">
+                <span className="h-px w-10 bg-chilli" aria-hidden="true" />
                 {hero.eyebrowNp}
               </p>
             )}
             <h1 className="mt-3">
-              <span className="block text-[clamp(5.5rem,22vw,11rem)] leading-[0.85] text-mustard" lang="ne">
+              <span className="block text-[clamp(5.5rem,22vw,10.5rem)] leading-[0.95] font-bold text-chilli" lang="ne">
                 {hero.bigNp}
               </span>
               {hero.restNp && (
-                <span className="block text-[clamp(2.4rem,9vw,4.25rem)] leading-[1.05] text-white" lang="ne">
+                <span className="block text-[clamp(2.2rem,8vw,3.75rem)] leading-[1.15] font-semibold text-ink" lang="ne">
                   {hero.restNp}
                 </span>
               )}
-              <span className="mt-5 block max-w-[20ch] text-[1.8rem] leading-tight font-bold text-white/90 sm:text-[2.2rem]">
+              <span className="mt-6 block max-w-[20ch] text-[1.75rem] leading-tight font-medium text-ink italic sm:text-[2.1rem]">
                 {hero.title}
               </span>
             </h1>
-            <p className="mt-4 max-w-[34rem] text-lg text-white/80 sm:text-xl">{hero.body}</p>
+            <p className="mt-4 max-w-[34rem] text-lg text-ink-soft sm:text-xl">{hero.body}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/products/" className="btn btn-mustard">
+              <Link to="/products/" className="btn btn-primary">
                 See our products
               </Link>
-              <Link to="/dealership/" className="btn btn-ghost-light">
+              <Link to="/dealership/" className="btn btn-outline">
                 Become a dealer
               </Link>
             </div>
@@ -92,7 +93,7 @@ export function Home() {
               sizes="(min-width: 1024px) 580px, 100vw"
               className="aspect-[4/3] w-full rounded-[2.5rem] object-cover"
             />
-            <p className="absolute -bottom-7 left-7 rounded-[1.5rem] bg-mustard px-6 py-3 font-display text-5xl leading-none font-extrabold text-night" lang="ne">
+            <p className="absolute -bottom-7 left-7 rounded-[1.5rem] bg-chilli px-6 py-3 font-display text-5xl leading-none font-bold text-white" lang="ne">
               {npDigits(site.established)}
             </p>
           </div>
@@ -110,16 +111,16 @@ export function Home() {
           <div className="wrap mt-16">
             <ol className="grid gap-4 md:grid-cols-3">
               {story.steps.map((step, i) => (
-                <li key={step.text} className="flex gap-4 rounded-[2rem] bg-white p-7">
+                <li key={step.text} className="flex gap-4 rounded-[2rem] border border-line bg-white p-7">
                   <span
-                    className="flex size-12 shrink-0 items-center justify-center rounded-full bg-chilli font-display text-2xl font-bold text-white"
+                    className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mustard font-display text-2xl font-bold text-cocoa"
                     lang="ne"
                     aria-hidden="true"
                   >
                     {npDigits(i + 1)}
                   </span>
                   <span>
-                    <span className="block font-display text-2xl font-bold text-ink" lang="ne">
+                    <span className="block font-display text-2xl font-semibold text-ink" lang="ne">
                       {step.np}
                     </span>
                     <span className="block text-ink-soft">{step.text}</span>
@@ -131,22 +132,22 @@ export function Home() {
         )}
       </section>
 
-      <section className="relative overflow-hidden bg-mustard py-20 sm:py-28" id="dealership">
+      <section className="relative overflow-hidden bg-cocoa py-20 text-white sm:py-28" id="dealership">
         <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <h2 className="flex flex-col gap-1">
               {nepali?.dealership && (
-                <span className="text-2xl font-bold text-chilli-deep sm:text-[1.75rem]" lang="ne">
+                <span className="text-2xl font-semibold text-mustard sm:text-[1.75rem]" lang="ne">
                   {nepali.dealership}
                 </span>
               )}
-              <span className="text-[2.5rem] text-night sm:text-6xl">{dealership.title}</span>
+              <span className="text-[2.5rem] text-white sm:text-6xl">{dealership.title}</span>
             </h2>
-            <p className="mt-5 max-w-[34rem] text-lg text-night/85">{dealership.intro.replace(/ Here.s what you get:?$/, '')}</p>
-            <Link to="/dealership/" className="btn btn-ink mt-8">
+            <p className="mt-5 max-w-[34rem] text-lg text-white/80">{dealership.intro.replace(/ Here.s what you get:?$/, '')}</p>
+            <Link to="/dealership/" className="btn btn-mustard mt-8">
               Apply for dealership
             </Link>
-            <p className="mt-3 font-semibold text-night/80">We get back to you within 48 hours.</p>
+            <p className="mt-3 font-semibold text-white/75">We get back to you within 48 hours.</p>
           </div>
           <Benefits onColour />
         </div>
@@ -155,18 +156,18 @@ export function Home() {
       <section className="py-20 sm:py-28" id="contact">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
-            <p className="font-display text-6xl font-extrabold text-chilli sm:text-7xl" lang="ne">
+            <p className="font-display text-6xl font-bold text-chilli sm:text-7xl" lang="ne">
               {nepali?.contact ?? 'नमस्ते'}
             </p>
             <h2 className="mt-2 text-[2.25rem] sm:text-5xl">{contact.title}</h2>
             <p className="lead mt-4">{contact.intro}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <a href={`tel:${digits(contact.phone)}`} className="flex flex-col rounded-[2rem] bg-night p-7 text-white no-underline hover:bg-night-2 hover:text-white">
+            <a href={`tel:${digits(contact.phone)}`} className="flex flex-col rounded-[2rem] bg-cocoa p-7 text-white no-underline hover:bg-cocoa-2 hover:text-white">
               <span className="text-white/80">Call us</span>
-              <span className="font-display text-2xl font-bold">{contact.phone}</span>
+              <span className="font-display text-2xl font-semibold">{contact.phone}</span>
             </a>
-            <Link to="/contact/" className="flex flex-col rounded-[2rem] bg-leaf p-7 text-white no-underline hover:bg-leaf-deep hover:text-white">
+            <Link to="/contact/" className="flex flex-col rounded-[2rem] bg-chilli p-7 text-white no-underline hover:bg-chilli-deep hover:text-white">
               <span className="text-white/85">Send a message</span>
               <span className="font-semibold break-all">{contact.email}</span>
             </Link>
@@ -203,8 +204,9 @@ function Shelf() {
 
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[36rem]" aria-label="Some of our products" role="img">
-      <div className="glow absolute inset-[-12%]" aria-hidden="true" />
-      <div className="absolute inset-x-[6%] bottom-[6%] h-[10%] rounded-[50%] bg-black/35 blur-2xl" aria-hidden="true" />
+      <div className="absolute inset-[-4%] rounded-full bg-mustard-soft" aria-hidden="true" />
+      <div className="absolute inset-[7%] rounded-full bg-mustard" aria-hidden="true" />
+      <div className="absolute inset-x-[10%] bottom-[5%] h-[8%] rounded-[50%] bg-cocoa/30 blur-2xl" aria-hidden="true" />
       {back.map((p, i) => (
         <div key={p.id} className={`rise absolute bottom-[26%] ${backPos[i]}`} style={{ animationDelay: `${150 + i * 120}ms` }} aria-hidden="true">
           <ProductShot product={p} sizes="200px" eager className="h-full w-auto" photoClassName="h-full w-auto rounded-2xl" />
@@ -235,16 +237,16 @@ function Facts() {
     { value: npDigits(0), en: 'Zero', text: 'artificial colours or preservatives' },
   ];
   return (
-    <div className="border-t border-white/10">
+    <div className="border-y border-line bg-white/60">
       <ul className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-9 lg:grid-cols-4" aria-label="Acharya Foods in numbers">
         {facts.map((f) => (
           <li key={f.text} className="flex items-center gap-4">
-            <span className="font-display text-5xl leading-none font-extrabold text-mustard sm:text-6xl" lang="ne" aria-hidden="true">
+            <span className="font-display text-5xl leading-none font-bold text-chilli sm:text-6xl" lang="ne" aria-hidden="true">
               {f.value}
             </span>
             <span className="leading-snug">
-              <strong className="block font-display text-lg font-bold text-white">{f.en}</strong>
-              <span className="text-white/75">{f.text}</span>
+              <strong className="block font-display text-lg font-semibold text-ink">{f.en}</strong>
+              <span className="text-ink-soft">{f.text}</span>
             </span>
           </li>
         ))}
@@ -270,11 +272,11 @@ function CategoryTiles() {
             >
               <span className="relative z-10">
                 {categoryNp(c) && (
-                  <span className={`block font-display leading-none font-extrabold text-chilli ${big ? 'text-6xl' : 'text-5xl'}`} lang="ne">
+                  <span className={`block font-display leading-none font-bold text-chilli ${big ? 'text-6xl' : 'text-5xl'}`} lang="ne">
                     {categoryNp(c)}
                   </span>
                 )}
-                <span className="mt-1 block font-display text-2xl font-bold">{c.name}</span>
+                <span className="mt-2 block font-display text-2xl font-semibold">{c.name}</span>
                 <span className="mt-1 block font-semibold text-ink-soft">
                   {items.length} {items.length === 1 ? 'product' : 'products'}
                   <span className="sr-only"> in {c.name}</span>
@@ -335,7 +337,7 @@ function Spotlight({ product }: { product: Product }) {
               ))}
             </ul>
           )}
-          <Link to={`/products/${product.slug}/`} className="btn mt-8 bg-white text-night hover:bg-mustard hover:text-night">
+          <Link to={`/products/${product.slug}/`} className="btn mt-8 bg-white text-cocoa hover:bg-mustard-soft hover:text-cocoa">
             See this product
           </Link>
         </div>
@@ -349,12 +351,12 @@ export function Benefits({ onColour = false }: { onColour?: boolean }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {content.dealership.benefits.map((b) => (
-        <li key={b.title} className={`rounded-[2rem] p-7 ${onColour ? 'bg-white' : 'bg-tint'}`}>
-          <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-chilli text-white" aria-hidden="true">
+        <li key={b.title} className={`rounded-[2rem] p-7 ${onColour ? 'bg-cocoa-2 text-white' : 'border border-line bg-white'}`}>
+          <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-mustard text-cocoa" aria-hidden="true">
             <CheckIcon />
           </span>
-          <strong className="block font-display text-xl font-bold text-ink">{b.title}</strong>
-          <span className="text-ink-soft">{b.text.charAt(0).toUpperCase() + b.text.slice(1)}.</span>
+          <strong className={`block font-display text-xl font-semibold ${onColour ? 'text-white' : 'text-ink'}`}>{b.title}</strong>
+          <span className={onColour ? 'text-white/75' : 'text-ink-soft'}>{b.text.charAt(0).toUpperCase() + b.text.slice(1)}.</span>
         </li>
       ))}
     </ul>

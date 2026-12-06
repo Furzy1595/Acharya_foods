@@ -15,7 +15,7 @@ export function Heading({ as: Tag = 'h2', np, children, light = false, id }: Pro
   return (
     <Tag id={id} className="heading flex flex-col gap-1">
       {np && (
-        <span className={`text-2xl font-bold sm:text-[1.75rem] ${light ? 'text-mustard' : 'text-chilli'}`} lang="ne">
+        <span className={`text-2xl font-semibold sm:text-[1.75rem] ${light ? 'text-mustard' : 'text-chilli'}`} lang="ne">
           {np}
         </span>
       )}

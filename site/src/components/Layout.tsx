@@ -60,13 +60,13 @@ export function Layout() {
   return (
     <>
       <a
-        className="absolute -top-16 left-2 z-50 rounded-full bg-forest px-4 py-2 font-semibold text-white no-underline focus:top-2"
+        className="absolute -top-16 left-2 z-50 rounded-full bg-cocoa px-4 py-2 font-semibold text-white no-underline focus:top-2"
         href="#main"
       >
         Skip to the page
       </a>
 
-      <header className="site-header sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-cream/95 backdrop-blur">
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
           <Link to="/" className="shrink-0">
             <img src={logo} alt={`${site.name}, home`} width={900} height={591} className="h-12 w-auto lg:h-14" />
@@ -120,7 +120,7 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="site-footer bg-forest text-white/85">
+      <footer className="site-footer bg-cocoa text-white/85">
         <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.2fr_1fr_1.7fr]">
           <div>
             <Link to="/" className="font-display text-3xl text-white no-underline hover:text-white">
@@ -135,7 +135,7 @@ export function Layout() {
           </div>
           {/* Footer titles are labels, not headings, so each page's own headings stay its outline. */}
           <nav aria-labelledby="footer-explore">
-            <p id="footer-explore" className="mb-3 font-display text-xl font-bold text-mustard">
+            <p id="footer-explore" className="mb-3 font-display text-xl font-semibold text-mustard">
               Explore
             </p>
             <ul className="space-y-1.5">
@@ -154,7 +154,7 @@ export function Layout() {
             </ul>
           </nav>
           <nav aria-labelledby="footer-categories">
-            <p id="footer-categories" className="mb-3 font-display text-xl font-bold text-mustard">
+            <p id="footer-categories" className="mb-3 font-display text-xl font-semibold text-mustard">
               Our products
             </p>
             <ul className="space-y-1.5">
@@ -168,7 +168,7 @@ export function Layout() {
             </ul>
           </nav>
           <nav aria-labelledby="footer-popular">
-            <p id="footer-popular" className="mb-3 font-display text-xl font-bold text-mustard">
+            <p id="footer-popular" className="mb-3 font-display text-xl font-semibold text-mustard">
               Popular
             </p>
             <ul className="space-y-1.5">
@@ -182,7 +182,7 @@ export function Layout() {
             </ul>
           </nav>
           <div>
-            <p className="mb-3 font-display text-xl font-bold text-mustard">Get in touch</p>
+            <p className="mb-3 font-display text-xl font-semibold text-mustard">Get in touch</p>
             <address className="space-y-2 not-italic">
               <p className="font-semibold text-white">{contact.addressName}</p>
               <p>
@@ -229,7 +229,7 @@ export function Layout() {
         </div>
       </footer>
       {/* Room for the phone bar, so it never covers the end of the page. */}
-      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-forest md:hidden" aria-hidden="true" />
+      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-cocoa md:hidden" aria-hidden="true" />
 
       {/* Phones: the two things people come for, always under the thumb. */}
       <nav

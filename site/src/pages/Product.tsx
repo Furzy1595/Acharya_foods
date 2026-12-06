@@ -45,7 +45,7 @@ export function ProductPage() {
             </div>
             <div className="lg:pt-4">
               {product.badge && (
-                <p className="inline-block rounded-full bg-mustard px-4 py-1 font-display font-bold text-night">{product.badge}</p>
+                <p className="inline-block rounded-full bg-mustard px-4 py-1 font-display font-semibold text-cocoa">{product.badge}</p>
               )}
               <h1 className="mt-4 flex flex-col gap-1">
                 {product.nameNp && (
@@ -63,7 +63,7 @@ export function ProductPage() {
                   <ul className="flex flex-wrap gap-2">
                     {product.ingredients.map((x) => (
                       <li key={x.text} className="rounded-full bg-mustard-soft px-4 py-1.5">
-                        <span lang="ne" className="font-display font-bold">
+                        <span lang="ne" className="font-display font-semibold">
                           {x.np}
                         </span>{' '}
                         <span className="text-ink-soft">{x.text}</span>

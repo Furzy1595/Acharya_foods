@@ -14,7 +14,7 @@ const template = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
 // Fonts used above the fold: fetched early so the headline does not jump.
 const assets = await fs.readdir(path.join(dist, 'assets'));
 const pick = (re) => assets.find((f) => re.test(f));
-const fonts = [/^rozha-one-devanagari-400-normal-.*\.woff2$/, /^rozha-one-latin-400-normal-.*\.woff2$/, /^mukta-latin-400-normal-.*\.woff2$/]
+const fonts = [/^fraunces-latin-opsz-normal-.*.woff2$/, /^noto-serif-devanagari-devanagari-wght-normal-.*.woff2$/, /^hind-latin-400-normal-.*.woff2$/]
   .map(pick)
   .filter(Boolean)
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`);
