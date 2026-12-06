@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
-import { categoryName, npDigits, type Product } from '../content';
-import { stageOf } from '../lib/categories';
-import { ProductShot } from './ProductShot';
+import { categoryName, content, digits, npDigits, type Product } from '../content';
+import { Picture } from './Picture';
 
 /** The round price seal: रु and the price in Nepali numerals, in the jar-lid yellow. */
 export function PriceSeal({ price, large = false, inverse = false }: { price?: number | null; large?: boolean; inverse?: boolean }) {
@@ -23,34 +22,42 @@ export function PriceSeal({ price, large = false, inverse = false }: { price?: n
   );
 }
 
+/** A shop-style card: the photo, the name in both languages, the price, and a way to order. */
 export function ProductCard({ product }: { product: Product }) {
   const hasPrice = product.price !== null && product.price !== undefined;
   return (
-    <li className="product-card reveal">
-      <Link to={`/products/${product.slug}/`} className="group block text-ink no-underline hover:text-ink">
-        <div className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] ${stageOf(product.category)}`}>
-          <span className="absolute top-4 left-4 z-10 rounded-full bg-white/90 px-3 py-1 text-sm font-semibold text-ink">
-            {categoryName(product.category)}
-          </span>
-          <ProductShot
-            product={product}
-            sizes="(min-width: 1024px) 300px, (min-width: 640px) 40vw, 80vw"
-            className="h-[82%] w-[90%] transition-transform duration-500 group-hover:-translate-y-2 group-hover:scale-[1.04]"
-            photoClassName="absolute inset-0 h-full w-full object-cover"
+    <li className="product-card reveal flex flex-col">
+      <Link to={`/products/${product.slug}/`} className="group block flex-1 text-ink no-underline hover:text-ink">
+        <div className="relative aspect-square overflow-hidden rounded-2xl bg-mist">
+          <Picture
+            file={product.image}
+            alt={`${product.name} — Acharya Foods`}
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 50vw"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
           />
+          {product.badge && (
+            <span className="absolute top-3 left-3 rounded-md bg-coal px-2.5 py-1 font-display text-[0.7rem] font-semibold tracking-[0.12em] text-white uppercase sm:text-xs">
+              {product.badge}
+            </span>
+          )}
         </div>
-        <div className="mt-4 flex items-start justify-between gap-3 px-1">
-          <div>
-            {product.nameNp && (
-              <p className="font-display text-2xl leading-tight font-semibold text-ink group-hover:text-brand" lang="ne">
-                {product.nameNp}
-              </p>
-            )}
-            <p className="font-semibold text-ink-soft group-hover:underline">{product.name}</p>
-          </div>
-          {hasPrice && <p className="shrink-0 rounded-full bg-coal px-3 py-1 font-display text-base font-semibold text-white">Rs {product.price}</p>}
-        </div>
+        <p className="mt-4 font-display text-[0.7rem] font-semibold tracking-[0.18em] text-ink-soft uppercase sm:text-xs">{categoryName(product.category)}</p>
+        <p className="mt-1 font-display text-lg leading-snug font-semibold text-ink group-hover:underline sm:text-xl">{product.name}</p>
+        {product.nameNp && (
+          <p className="font-display text-base font-medium text-brand sm:text-lg" lang="ne">
+            {product.nameNp}
+          </p>
+        )}
+        {hasPrice && (
+          <p className="mt-2 font-display text-lg font-bold text-ink">
+            Rs {product.price}
+            {product.pack && <span className="ml-2 text-sm font-medium text-ink-soft">{product.pack}</span>}
+          </p>
+        )}
       </Link>
+      <a href={`tel:${digits(content.contact.phone)}`} className="btn btn-ink mt-4 min-h-11 w-full px-3 text-[0.75rem] sm:text-[0.85rem]">
+        Call to order<span className="sr-only"> {product.name}</span>
+      </a>
     </li>
   );
 }
@@ -58,7 +65,7 @@ export function ProductCard({ product }: { product: Product }) {
 export function ProductGrid({ items }: { items: Product[] }) {
   if (items.length === 0) return <p className="text-lg text-ink-soft">No products in this category yet.</p>;
   return (
-    <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-3 xl:gap-x-8">
       {items.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}

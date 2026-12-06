@@ -15,8 +15,8 @@ const NAV = [
 ];
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-full px-4 py-2 text-base font-semibold no-underline transition-colors hover:bg-tint hover:text-brand ${
-    isActive ? 'active bg-tint text-brand' : 'text-ink'
+  `block rounded-lg px-3 py-2 font-display text-[0.95rem] font-semibold no-underline transition-colors hover:text-brand lg:text-[0.8rem] lg:tracking-[0.14em] lg:uppercase xl:px-4 ${
+    isActive ? 'active text-brand' : 'text-ink'
   }`;
 
 export function Layout() {
@@ -66,7 +66,18 @@ export function Layout() {
         Skip to the page
       </a>
 
-      <header className="site-header sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md">
+      <p className="bg-brand px-4 py-2 text-center font-display text-[0.8rem] font-medium text-white sm:text-sm">
+        <span lang="ne">{site.taglineNp}</span>
+        <span className="mx-2" aria-hidden="true">
+          ·
+        </span>
+        Call to order{' '}
+        <a href={tel} className="font-semibold whitespace-nowrap text-white underline hover:text-white">
+          {contact.phone}
+        </a>
+      </p>
+
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-md">
         <div className="scroll-bar absolute inset-x-0 bottom-[-1px] h-[3px] origin-left bg-leaf" aria-hidden="true" />
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
           <Link to="/" className="shrink-0">
@@ -98,14 +109,17 @@ export function Layout() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <a href={tel} className="btn btn-primary min-h-11 px-4 sm:px-5">
+            <Link to="/products/" className="btn btn-ink hidden min-h-11 px-5 text-[0.8rem] sm:inline-flex">
+              Shop
+            </Link>
+            <a href={tel} className="btn btn-primary min-h-11 px-4 text-[0.8rem] sm:px-5">
               <PhoneIcon />
               <span className="sm:hidden">Call</span>
-              <span className="hidden sm:inline">{contact.phone}</span>
+              <span className="hidden tracking-[0.04em] sm:inline">{contact.phone}</span>
             </a>
             <button
               type="button"
-              className="inline-flex size-11 items-center justify-center rounded-full border-2 border-line text-ink lg:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-xl border-[1.5px] border-ink text-ink lg:hidden"
               aria-expanded={menuOpen}
               aria-controls="site-nav"
               onClick={() => setMenuOpen((open) => !open)}

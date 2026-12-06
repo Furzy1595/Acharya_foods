@@ -107,16 +107,16 @@
   }
 
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 font-display text-[1rem] font-semibold no-underline transition-all duration-200 hover:-translate-y-0.5;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-2.5 font-display text-[0.9rem] font-semibold tracking-[0.06em] uppercase no-underline transition-all duration-200;
   }
   .btn-primary {
-    @apply bg-brand text-white shadow-[0_10px_24px_-10px_rgb(15_125_13/0.6)] hover:bg-brand-deep hover:text-white;
+    @apply bg-brand text-white hover:bg-brand-deep hover:text-white;
   }
   .btn-ink {
     @apply bg-coal text-white hover:bg-coal-2 hover:text-white;
   }
   .btn-outline {
-    @apply border-2 border-ink/15 bg-white text-ink hover:border-ink hover:bg-ink hover:text-white;
+    @apply border-[1.5px] border-ink bg-white text-ink hover:bg-ink hover:text-white;
   }
   .btn-sun {
     @apply bg-sun text-coal hover:bg-white hover:text-coal;
@@ -128,16 +128,21 @@
     @apply cursor-wait opacity-70;
   }
 
+  /* A small spaced-out label above a heading, like a shop's aisle sign. */
+  .kicker {
+    @apply font-display text-xs font-semibold tracking-[0.22em] text-brand uppercase sm:text-[0.8rem];
+  }
+
   .lead {
     @apply max-w-[38rem] text-lg leading-relaxed text-ink-soft sm:text-xl;
   }
 
   .chip {
-    @apply inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 font-display text-[0.95rem] font-medium text-ink no-underline transition-colors hover:border-brand hover:text-brand;
+    @apply inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 font-display text-[0.95rem] font-medium text-ink no-underline transition-colors hover:border-ink;
   }
   .chip[aria-pressed='true'],
   .chip.active {
-    @apply border-brand bg-brand text-white hover:bg-brand hover:text-white;
+    @apply border-coal bg-coal text-white hover:bg-coal hover:text-white;
   }
 
   /* Forms */
@@ -202,6 +207,16 @@
 }
 .rise {
   animation: rise 900ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+/* The changing word in the hero slides up into place. */
+@keyframes word-in {
+  from {
+    transform: translateY(105%);
+  }
+}
+.word-in {
+  animation: word-in 500ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
 }
 
 /* A line of words that keeps sliding past. Two copies side by side, so it never ends. */
