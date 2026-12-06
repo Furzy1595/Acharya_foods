@@ -4,7 +4,7 @@ import logo from '../assets/logo.png';
 import { categories, content, digits } from '../content';
 import { seoFor } from '../seo';
 import { CloseIcon, MenuIcon, PhoneIcon } from './Icons';
-import { NepalScene } from './NepalScene';
+import { featured } from '../lib/categories';
 
 const NAV = [
   { to: '/products/', label: 'Products' },
@@ -121,10 +121,11 @@ export function Layout() {
       </main>
 
       <footer className="site-footer bg-forest text-white/85">
-        <NepalScene />
-        <div className="wrap grid gap-10 pt-6 pb-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.3fr]">
+        <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.2fr_1fr_1.7fr]">
           <div>
-            <p className="font-display text-3xl text-white">{site.name}</p>
+            <Link to="/" className="font-display text-3xl text-white no-underline hover:text-white">
+              {site.name}
+            </Link>
             {site.taglineNp && (
               <p className="mt-1 font-display text-xl text-mustard" lang="ne">
                 {site.taglineNp}
@@ -132,8 +133,11 @@ export function Layout() {
             )}
             <p className="mt-4 max-w-xs">{site.footerBlurb}</p>
           </div>
-          <nav aria-label="Footer">
-            <h2 className="mb-3 text-xl text-mustard">Explore</h2>
+          {/* Footer titles are labels, not headings, so each page's own headings stay its outline. */}
+          <nav aria-labelledby="footer-explore">
+            <p id="footer-explore" className="mb-3 font-display text-xl font-bold text-mustard">
+              Explore
+            </p>
             <ul className="space-y-1.5">
               <li>
                 <Link className="text-white/85 no-underline hover:text-white hover:underline" to="/">
@@ -149,8 +153,10 @@ export function Layout() {
               ))}
             </ul>
           </nav>
-          <nav aria-label="Our products">
-            <h2 className="mb-3 text-xl text-mustard">Our products</h2>
+          <nav aria-labelledby="footer-categories">
+            <p id="footer-categories" className="mb-3 font-display text-xl font-bold text-mustard">
+              Our products
+            </p>
             <ul className="space-y-1.5">
               {categories.map((c) => (
                 <li key={c.slug}>
@@ -161,25 +167,50 @@ export function Layout() {
               ))}
             </ul>
           </nav>
-          <div className="space-y-2">
-            <h2 className="mb-3 text-xl text-mustard">Get in touch</h2>
-            <p>
-              Call or WhatsApp{' '}
-              <a className="font-semibold text-white hover:text-mustard" href={tel}>
-                {contact.phone}
-              </a>
+          <nav aria-labelledby="footer-popular">
+            <p id="footer-popular" className="mb-3 font-display text-xl font-bold text-mustard">
+              Popular
             </p>
-            <p>
-              <a className="break-all text-white hover:text-mustard" href={`mailto:${contact.email}`}>
-                {contact.email}
-              </a>
-            </p>
-            <p>{contact.addressLine}</p>
+            <ul className="space-y-1.5">
+              {featured(5).map((p) => (
+                <li key={p.slug}>
+                  <Link className="text-white/85 no-underline hover:text-white hover:underline" to={`/products/${p.slug}/`}>
+                    {p.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div>
+            <p className="mb-3 font-display text-xl font-bold text-mustard">Get in touch</p>
+            <address className="space-y-2 not-italic">
+              <p className="font-semibold text-white">{contact.addressName}</p>
+              <p>
+                <a
+                  className="text-white/85 no-underline hover:text-white hover:underline"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${contact.addressName}, ${contact.addressLine}`)}`}
+                  rel="noopener"
+                >
+                  {contact.addressLine}
+                </a>
+              </p>
+              <p>
+                Call or WhatsApp{' '}
+                <a className="font-semibold whitespace-nowrap text-white hover:text-mustard" href={tel}>
+                  {contact.phone}
+                </a>
+              </p>
+              <p>
+                <a className="break-all text-[0.95rem] text-white hover:text-mustard" href={`mailto:${contact.email}`}>
+                  {contact.email}
+                </a>
+              </p>
+            </address>
             {socials.length > 0 && (
-              <ul className="flex flex-wrap gap-3 pt-2">
+              <ul className="flex flex-wrap gap-3 pt-3">
                 {socials.map((s) => (
                   <li key={s.label}>
-                    <a className="text-white hover:text-mustard" href={s.url} rel="noopener">
+                    <a className="text-white hover:text-mustard" href={s.url} rel="noopener me">
                       {s.label}
                     </a>
                   </li>
