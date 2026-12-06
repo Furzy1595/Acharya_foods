@@ -85,15 +85,6 @@
     @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
 
-  /* The dhaka band: the woven pattern of a Nepali topi, the site's one ornament. */
-  .dhaka {
-    height: 12px;
-    background-color: var(--color-chilli);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12 6 0l6 12z' fill='%2310261a'/%3E%3Cpath d='M12 12 18 0l6 12z' fill='%230e6b2e'/%3E%3Cpath d='M6 5l1.7 2.5L6 10 4.3 7.5z' fill='%23f2b321'/%3E%3Cpath d='M18 5l1.7 2.5L18 10l-1.7-2.5z' fill='%23ffffff'/%3E%3C/svg%3E");
-    background-size: 24px 12px;
-    background-repeat: repeat-x;
-  }
-
   /* A warm light behind products on dark backgrounds. */
   .glow {
     background: radial-gradient(closest-side, rgb(242 179 33 / 0.55), rgb(242 179 33 / 0.18) 55%, transparent 100%);

@@ -51,7 +51,6 @@ export function Home() {
           <Shelf />
         </div>
         <Facts />
-        <div className="dhaka" aria-hidden="true" />
       </section>
 
       <section className="py-20 sm:py-28" aria-labelledby="kinds-title">

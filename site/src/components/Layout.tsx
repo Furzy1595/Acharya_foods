@@ -4,6 +4,7 @@ import logo from '../assets/logo.png';
 import { categories, content, digits } from '../content';
 import { seoFor } from '../seo';
 import { CloseIcon, MenuIcon, PhoneIcon } from './Icons';
+import { NepalScene } from './NepalScene';
 
 const NAV = [
   { to: '/products/', label: 'Products' },
@@ -65,7 +66,7 @@ export function Layout() {
         Skip to the page
       </a>
 
-      <header className="site-header sticky top-0 z-40 bg-white/95 backdrop-blur">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
           <Link to="/" className="shrink-0">
             <img src={logo} alt={`${site.name}, home`} width={900} height={591} className="h-12 w-auto lg:h-14" />
@@ -113,7 +114,6 @@ export function Layout() {
             </button>
           </div>
         </div>
-        <div className="dhaka" aria-hidden="true" />
       </header>
 
       <main id="main">
@@ -121,7 +121,9 @@ export function Layout() {
       </main>
 
       <footer className="site-footer bg-forest text-white/85">
-        <div className="dhaka" aria-hidden="true" />
+        <div className="bg-paper">
+          <NepalScene />
+        </div>
         <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.3fr]">
           <div>
             <p className="font-display text-3xl text-white">{site.name}</p>
