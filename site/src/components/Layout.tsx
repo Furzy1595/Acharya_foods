@@ -205,10 +205,10 @@ export function Layout() {
         className="mobile-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-line bg-white px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] md:hidden"
         aria-label="Quick contact"
       >
-        <a className="btn btn-primary min-h-12" href={tel}>
+        <a className="btn btn-primary min-h-12 px-3 text-base whitespace-nowrap" href={tel}>
           <PhoneIcon /> Call us
         </a>
-        <Link className="btn btn-mustard min-h-12" to={onDealership ? '/contact/' : '/dealership/'}>
+        <Link className="btn btn-mustard min-h-12 px-3 text-base whitespace-nowrap" to={onDealership ? '/contact/' : '/dealership/'}>
           {onDealership ? 'Send a message' : 'Become a dealer'}
         </Link>
       </nav>

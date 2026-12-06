@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router';
 import { categoryName, findProduct, products } from '../content';
 import { Heading } from '../components/Heading';
-import { Picture } from '../components/Picture';
+import { ProductShot } from '../components/ProductShot';
+import { stageOf } from '../lib/categories';
 import { PriceSeal, ProductGrid } from '../components/ProductCard';
 import { NotFound } from './NotFound';
 
@@ -32,23 +33,23 @@ export function ProductPage() {
             <Link to={`/products/category/${product.category}/`}>{categoryName(product.category)}</Link>
           </nav>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-            <div className="relative self-start overflow-hidden rounded-[2rem] bg-tint">
-              <Picture
-                file={product.image}
-                alt={`${product.name} — Acharya Foods`}
-                sizes="(min-width: 1024px) 560px, 100vw"
+            <div className={`relative flex aspect-square items-center justify-center self-start overflow-hidden rounded-[2.5rem] ${stageOf(product.category)}`}>
+              <ProductShot
+                product={product}
+                sizes="(min-width: 1024px) 460px, 80vw"
                 eager
-                className="aspect-square w-full object-cover"
+                className="h-[90%] w-[94%]"
+                photoClassName="absolute inset-0 h-full w-full object-cover"
               />
               <PriceSeal price={product.price} large />
             </div>
             <div className="lg:pt-4">
               {product.badge && (
-                <p className="inline-block rounded-full bg-mustard px-4 py-1 font-semibold text-forest">{product.badge}</p>
+                <p className="inline-block rounded-full bg-mustard px-4 py-1 font-display font-bold text-night">{product.badge}</p>
               )}
               <h1 className="mt-4 flex flex-col gap-1">
                 {product.nameNp && (
-                  <span className="text-[clamp(2.75rem,8vw,4.5rem)] leading-[1.05] text-chilli" lang="ne">
+                  <span className="text-[clamp(3rem,9vw,5rem)] leading-[1] text-chilli" lang="ne">
                     {product.nameNp}
                   </span>
                 )}
@@ -62,7 +63,7 @@ export function ProductPage() {
                   <ul className="flex flex-wrap gap-2">
                     {product.ingredients.map((x) => (
                       <li key={x.text} className="rounded-full bg-mustard-soft px-4 py-1.5">
-                        <span lang="ne" className="font-display">
+                        <span lang="ne" className="font-display font-bold">
                           {x.np}
                         </span>{' '}
                         <span className="text-ink-soft">{x.text}</span>

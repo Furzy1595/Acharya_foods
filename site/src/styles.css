@@ -1,36 +1,47 @@
 @import 'tailwindcss';
-@import '@fontsource/rozha-one/400.css';
+@import '@fontsource/baloo-2/600.css';
+@import '@fontsource/baloo-2/700.css';
+@import '@fontsource/baloo-2/800.css';
 @import '@fontsource/mukta/400.css';
 @import '@fontsource/mukta/600.css';
 @import '@fontsource/mukta/700.css';
 
-/* Acharya Foods, 2026 redesign.
-   The palette comes from the kitchen: mustard oil, red chilli and the green of the logo.
-   - Mustard is the one loud colour: the home page opens on it, and the dhaka band carries it.
-   - Chilli red marks prices and the Nepali words people come for (achar, the stamp).
-   - Forest green is the ink, and the background of the dark bands. Never black.
-   Type: Rozha One for headings in both scripts (a high-contrast Devanagari display face,
-   like the lettering on a shop sign), Mukta for everything you read. */
+/* Acharya Foods.
+   Products are the heroes: each one is cut out of its photo and stands on a soft coloured
+   "stage" in its category's colour, like a jar on a shop shelf under a warm light.
+   - Night green for the hero and the dark bands; mustard for light and for actions on dark.
+   - Chilli red for prices and the Nepali words people come for.
+   - One family for headings in both scripts (Baloo 2, round and confident, made for Devanagari),
+     Mukta for everything you read. */
 @theme {
-  --color-mustard: #e9b124;
-  --color-mustard-soft: #fcf1d2;
+  --color-night: #10261a;
+  --color-night-2: #183424;
+  --color-mustard: #f2b321;
+  --color-mustard-soft: #fdf0c9;
   --color-mustard-deep: #c98d0a;
   --color-chilli: #b3261e;
   --color-chilli-deep: #8e1c16;
   --color-leaf: #0e6b2e;
   --color-leaf-deep: #0a5223;
-  --color-forest: #0f2a1b;
-  --color-ink: #13321f;
-  --color-ink-soft: #4a5a4f;
-  --color-line: #e4e0d2;
+  --color-forest: #10261a;
+  --color-ink: #142a1d;
+  --color-ink-soft: #4b5b50;
+  --color-line: #e3e6df;
   --color-paper: #ffffff;
-  --color-tint: #f6f5ef;
+  --color-tint: #f3f5f0;
   --color-wheat: #ecdcb4;
 
-  --font-display: 'Rozha One', 'Noto Serif Devanagari', Georgia, serif;
+  /* Stages: the soft colour behind a product, by category. */
+  --color-stage-pickles: #f8dcd2;
+  --color-stage-spices: #fbe6a9;
+  --color-stage-flour: #efe4cc;
+  --color-stage-snacks: #d8ead2;
+  --color-stage-seasoning: #dfe7ee;
+
+  --font-display: 'Baloo 2', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-sans: 'Mukta', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --container-page: 76rem;
+  --container-page: 78rem;
 }
 
 @layer base {
@@ -44,7 +55,7 @@
   h1,
   h2,
   h3 {
-    @apply font-display font-normal leading-[1.15] text-balance;
+    @apply font-display font-extrabold leading-[1.05] tracking-[-0.01em] text-balance;
   }
   a {
     @apply text-leaf underline decoration-1 underline-offset-[0.2em];
@@ -57,9 +68,6 @@
   }
   img {
     @apply h-auto max-w-full;
-  }
-  [lang='ne'] {
-    line-height: 1.35;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -77,35 +85,42 @@
     @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
 
-  /* The dhaka band: the woven pattern of a Nepali topi, used as the site's one ornament. */
+  /* The dhaka band: the woven pattern of a Nepali topi, the site's one ornament. */
   .dhaka {
-    height: 14px;
+    height: 12px;
     background-color: var(--color-chilli);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 14 7 0l7 14z' fill='%230f2a1b'/%3E%3Cpath d='M14 14 21 0l7 14z' fill='%230e6b2e'/%3E%3Cpath d='M7 6l2 3-2 3-2-3z' fill='%23e9b124'/%3E%3Cpath d='M21 6l2 3-2 3-2-3z' fill='%23ffffff'/%3E%3C/svg%3E");
-    background-size: 28px 14px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12 6 0l6 12z' fill='%2310261a'/%3E%3Cpath d='M12 12 18 0l6 12z' fill='%230e6b2e'/%3E%3Cpath d='M6 5l1.7 2.5L6 10 4.3 7.5z' fill='%23f2b321'/%3E%3Cpath d='M18 5l1.7 2.5L18 10l-1.7-2.5z' fill='%23ffffff'/%3E%3C/svg%3E");
+    background-size: 24px 12px;
     background-repeat: repeat-x;
   }
 
-  /* A quiet woven texture for big colour fields (the hero), drawn from the same dhaka motif. */
-  .weave {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%23c98d0a' fill-opacity='0.28'%3E%3Cpath d='M28 4l10 14-10 14-10-14z'/%3E%3Cpath d='M0 32l6 9-6 9zM56 32l-6 9 6 9z'/%3E%3Ccircle cx='28' cy='46' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 56px 56px;
+  /* A warm light behind products on dark backgrounds. */
+  .glow {
+    background: radial-gradient(closest-side, rgb(242 179 33 / 0.55), rgb(242 179 33 / 0.18) 55%, transparent 100%);
+  }
+
+  /* A product cut-out standing on its stage, with a shadow on the floor. */
+  .cutout {
+    filter: drop-shadow(0 18px 18px rgb(16 38 26 / 0.28)) drop-shadow(0 4px 4px rgb(16 38 26 / 0.18));
   }
 
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-base font-semibold no-underline transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 font-display text-[1.05rem] font-bold no-underline transition-colors;
   }
   .btn-primary {
     @apply bg-leaf text-white hover:bg-leaf-deep hover:text-white;
   }
   .btn-ink {
-    @apply bg-forest text-white hover:bg-ink hover:text-white;
+    @apply bg-night text-white hover:bg-night-2 hover:text-white;
   }
   .btn-outline {
     @apply border-2 border-current bg-transparent text-ink hover:bg-ink hover:text-white;
   }
   .btn-mustard {
-    @apply bg-mustard text-forest hover:bg-mustard-soft hover:text-forest;
+    @apply bg-mustard text-night hover:bg-mustard-soft hover:text-night;
+  }
+  .btn-ghost-light {
+    @apply border-2 border-white/40 bg-transparent text-white hover:border-white hover:bg-white hover:text-night;
   }
   .btn[disabled] {
     @apply cursor-wait opacity-70;
@@ -115,13 +130,12 @@
     @apply max-w-[38rem] text-lg leading-relaxed text-ink-soft sm:text-xl;
   }
 
-  /* Filters for kinds of product: pressed state reads from aria-pressed (home) or .active (links). */
   .chip {
-    @apply inline-flex min-h-11 items-center rounded-full border-2 border-line bg-white px-4 text-base font-semibold text-ink no-underline transition-colors hover:border-ink hover:text-ink;
+    @apply inline-flex min-h-11 items-center rounded-full bg-tint px-5 font-display text-base font-semibold text-ink no-underline transition-colors hover:bg-mustard-soft hover:text-ink;
   }
   .chip[aria-pressed='true'],
   .chip.active {
-    @apply border-forest bg-forest text-white;
+    @apply bg-night text-white hover:bg-night hover:text-white;
   }
 
   /* Forms */
@@ -132,7 +146,7 @@
   .field input,
   .field select,
   .field textarea {
-    @apply block w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-base text-ink transition-colors focus:border-leaf focus:outline-none;
+    @apply block w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base text-ink transition-colors focus:border-leaf focus:outline-none;
   }
   .field textarea {
     @apply resize-y;
@@ -153,14 +167,14 @@
   }
 
   .faq summary {
-    @apply flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold;
+    @apply flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-lg font-bold;
   }
   .faq summary::-webkit-details-marker {
     display: none;
   }
   .faq summary::after {
     content: '+';
-    @apply font-display text-2xl text-chilli transition-transform;
+    @apply text-3xl leading-none text-chilli transition-transform;
   }
   .faq[open] summary::after {
     transform: rotate(45deg);
@@ -175,15 +189,15 @@
   }
 }
 
-/* The one orchestrated moment: on first load the hero's big word settles like a stamp. */
-@keyframes settle {
+/* The one orchestrated moment: on first load the products rise onto their shelf, one after another. */
+@keyframes rise {
   from {
-    transform: translateY(0.1em) scale(1.06) rotate(-2deg);
+    transform: translateY(2.5rem) scale(0.96);
   }
   to {
     transform: none;
   }
 }
-.settle {
-  animation: settle 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.rise {
+  animation: rise 900ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
 }

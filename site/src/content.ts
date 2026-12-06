@@ -3,6 +3,7 @@
 // "Publish to website" there (see docs/CONNECTING.md). Do not edit wording here.
 import raw from '../content/site.json';
 import mediaRaw from './generated/media.json';
+import cutoutsRaw from './generated/cutouts.json';
 
 export interface Product {
   id: number;
@@ -124,6 +125,15 @@ function polish<T>(value: T): T {
 
 export const content = polish(raw as SiteContent);
 export const media = mediaRaw as Record<string, MediaInfo>;
+
+/** Products cut out of their photos (content/cutouts), keyed by the photo's name without its extension. */
+export const cutouts = cutoutsRaw as Record<string, Omit<MediaInfo, 'share'>>;
+
+export function cutoutFor(file: string | undefined) {
+  if (!file) return undefined;
+  const base = file.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return cutouts[base];
+}
 
 export const products = content.products;
 

@@ -7,10 +7,11 @@ interface Props {
   sizes: string;
   eager?: boolean;
   className?: string;
+  decorative?: boolean;
 }
 
 /** A photo from content/media, served in the size the screen needs. */
-export function Picture({ file, alt, sizes, eager = false, className }: Props) {
+export function Picture({ file, alt, sizes, eager = false, className, decorative = false }: Props) {
   const info = file ? media[file] : undefined;
   if (!info) return <div className={`aspect-square w-full bg-tint ${className ?? ''}`} role="img" aria-label={alt} />;
   const largest = info.variants[info.variants.length - 1];
@@ -23,6 +24,7 @@ export function Picture({ file, alt, sizes, eager = false, className }: Props) {
       width={info.width}
       height={info.height}
       alt={alt}
+      aria-hidden={decorative || undefined}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       fetchPriority={eager ? 'high' : undefined}

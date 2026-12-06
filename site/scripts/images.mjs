@@ -50,7 +50,33 @@ for (const file of files) {
   manifest[file] = { width, height, variants, share: `/media/${shareName}` };
 }
 
-// Remove pictures that are no longer in content/media.
+// Product cut-outs: content/cutouts/<photo name>.png, the product alone on a clear background.
+// The site places them on coloured backgrounds; a product without one shows its photo instead.
+const cutDir = path.join(root, 'content/cutouts');
+const cutouts = {};
+const cutFiles = (await fs.readdir(cutDir).catch(() => [])).filter((f) => /\.png$/i.test(f)).sort();
+for (const file of cutFiles) {
+  const src = path.join(cutDir, file);
+  const stat = await fs.stat(src);
+  const base = path.parse(file).name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const image = sharp(src, { failOn: 'none' });
+  const { width, height } = await image.metadata();
+  const widths = [400, 800].filter((w) => w <= width);
+  if (widths.length === 0) widths.push(width);
+  const variants = [];
+  for (const w of widths) {
+    const name = `${base}-cut-${w}.webp`;
+    wanted.add(name);
+    variants.push({ w, src: `/media/${name}` });
+    const out = path.join(outDir, name);
+    if (await fresh(out, stat)) continue;
+    await image.clone().resize({ width: w, withoutEnlargement: true }).webp({ quality: 82, alphaQuality: 90 }).toFile(out);
+  }
+  cutouts[base] = { width, height, variants };
+}
+await fs.writeFile(path.join(path.dirname(manifestFile), 'cutouts.json'), JSON.stringify(cutouts, null, 2) + '\n');
+
+// Remove pictures that are no longer in content/media or content/cutouts.
 for (const f of await fs.readdir(outDir)) if (!wanted.has(f)) await fs.rm(path.join(outDir, f));
 
 await fs.writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');

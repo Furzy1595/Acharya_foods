@@ -7,18 +7,19 @@ interface Props {
   children: ReactNode;
   /** For dark backgrounds. */
   light?: boolean;
+  id?: string;
 }
 
 /** A heading in two languages: Nepali in chilli red, English large under it. */
-export function Heading({ as: Tag = 'h2', np, children, light = false }: Props) {
+export function Heading({ as: Tag = 'h2', np, children, light = false, id }: Props) {
   return (
-    <Tag className="heading flex flex-col gap-1">
+    <Tag id={id} className="heading flex flex-col gap-1">
       {np && (
-        <span className={`text-2xl sm:text-3xl ${light ? 'text-mustard' : 'text-chilli'}`} lang="ne">
+        <span className={`text-2xl font-bold sm:text-[1.75rem] ${light ? 'text-mustard' : 'text-chilli'}`} lang="ne">
           {np}
         </span>
       )}
-      <span className={`text-[2rem] leading-[1.1] sm:text-[2.6rem] ${light ? 'text-white' : 'text-ink'}`}>{children}</span>
+      <span className={`text-[2.25rem] sm:text-5xl ${light ? 'text-white' : 'text-ink'}`}>{children}</span>
     </Tag>
   );
 }
