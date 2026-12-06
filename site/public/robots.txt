@@ -1,3 +1,6 @@
+# Acharya Foods: every page is open to search engines, except the shopping cart.
 User-agent: *
 Allow: /
+Disallow: /cart/
+
 Sitemap: https://acharyafoods.com.np/sitemap.xml

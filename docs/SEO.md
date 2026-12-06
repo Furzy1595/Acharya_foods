@@ -10,7 +10,10 @@
   phone, email, logo, founding year, price range), the website, breadcrumbs, the product list,
   and on product pages the product with brand, picture and price in NPR. The support page carries
   its questions and answers.
-- `sitemap.xml` lists every page with its photos and the build date; `robots.txt` points to it.
+- `sitemap.xml` lists every page with its photos; `<lastmod>` is the later of the content's
+  publish date and the last code change (not every build), so Google keeps trusting it.
+  `robots.txt` points to it and keeps the shopping cart (`/cart/`, also marked noindex) out.
+- Product offers say In stock and Cash on delivery.
 - Canonical address on every page; the "not found" page is marked not to be indexed.
 - Large link previews on Facebook, WhatsApp and X (1200 × 630 picture per page).
 - Fast: pictures in the size the screen needs, the main photo and headline fonts fetched first,
@@ -28,7 +31,10 @@ Wording for search lives in `site/content/site.json`: `site.title`, `site.descri
 2. **Google Business Profile** (business.google.com): "Acharya Foods", category "Food products
    supplier" or "Pickle manufacturer", the same address, phone and website as on the site, opening
    hours and photos. This is what shows the business on Google Maps and for "near me" searches.
-3. **Reviews**: ask dealers and regular customers to leave a Google review.
+3. **Reviews**: once the Business Profile exists, copy its review link ("Ask for reviews") into
+   `contact.googleReviewUrl` in `content/site.json` (or `REVIEW_LINK` in `site/src/lib/reviews.ts`).
+   The home page then shows a reviews section with the map, and product pages, the footer and the
+   order confirmation ask for a review. Then ask dealers and regular customers to leave one.
 4. **Bing Webmaster Tools** (bing.com/webmasters): import from Search Console, or use the
    "HTML tag" code in `site.bingVerification`.
 5. **The same name, address and phone everywhere**: Facebook page, Instagram, Daraz or other

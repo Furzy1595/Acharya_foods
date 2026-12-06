@@ -48,6 +48,12 @@ const WORDS: Record<InquiryType, { send: string; sentTitle: string; sentText: st
     sentText: "Thank you. We’ll reach out within 48 hours.",
     mailSubject: 'Dealership application from the website',
   },
+  order: {
+    send: 'Place order',
+    sentTitle: 'Order placed',
+    sentText: "Thank you. We’ll call you to confirm.",
+    mailSubject: 'Order from the website',
+  },
   support: {
     send: 'Send request',
     sentTitle: 'Request sent',

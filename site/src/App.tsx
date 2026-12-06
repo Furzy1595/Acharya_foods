@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
+import { CartPage } from './pages/Cart';
 import { Contact } from './pages/Contact';
 import { Dealership } from './pages/Dealership';
 import { Home } from './pages/Home';
@@ -19,6 +20,7 @@ export function App() {
         <Route path="/dealership" element={<Dealership />} />
         <Route path="/support" element={<Support />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/cart" element={<CartPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

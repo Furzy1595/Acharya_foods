@@ -1,6 +1,7 @@
 // Last step of "npm run build": writes one finished HTML file per page
 // (so every address works on GitHub Pages and search engines read real text),
 // plus 404.html and sitemap.xml.
+import { execSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -32,10 +33,26 @@ for (const url of list) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, page(url));
 }
+// Working pages that are built but kept out of the sitemap (and marked noindex).
+for (const url of ['/cart/']) {
+  const file = path.join(dist, url, 'index.html');
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, page(url));
+}
 await fs.writeFile(path.join(dist, '404.html'), page('/page-not-found/'));
 
 const base = site.site.url.replace(/\/$/, '');
-const day = new Date().toISOString().slice(0, 10); // the day the pages were built
+// <lastmod>: the later of the day the content was published from the business system and the day
+// the site's code last changed (git). Google trusts it only when it moves with real changes,
+// not with every build.
+const published = /^\d{4}-\d{2}-\d{2}/.test(site.publishedAt ?? '') ? site.publishedAt.slice(0, 10) : '';
+let changed = '';
+try {
+  changed = execSync('git log -1 --format=%cs -- .', { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+} catch {
+  /* not a git checkout */
+}
+const day = [published, changed].filter(Boolean).sort().pop() ?? new Date().toISOString().slice(0, 10);
 // Sitemap with the photos of each page, so they can appear in image search.
 const xml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const imagesFor = (url) => {

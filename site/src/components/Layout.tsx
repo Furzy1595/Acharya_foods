@@ -5,6 +5,8 @@ import { categories, content, digits } from '../content';
 import { seoFor } from '../seo';
 import { CloseIcon, MenuIcon, PhoneIcon } from './Icons';
 import { featured } from '../lib/categories';
+import { CartProvider, useCart } from '../lib/cart';
+import { googleReviewUrl, hasGoogleReviews } from '../lib/reviews';
 
 const NAV = [
   { to: '/products/', label: 'Products' },
@@ -15,11 +17,42 @@ const NAV = [
 ];
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-full px-4 py-2 text-base font-semibold no-underline transition-colors hover:bg-tint hover:text-brand ${
-    isActive ? 'active bg-tint text-brand' : 'text-ink'
+  `block rounded-lg px-3 py-2 font-display text-[0.95rem] font-semibold no-underline transition-colors hover:text-brand lg:text-[0.8rem] lg:tracking-[0.14em] lg:uppercase xl:px-4 ${
+    isActive ? 'active text-brand' : 'text-ink'
   }`;
 
 export function Layout() {
+  return (
+    <CartProvider>
+      <Shell />
+    </CartProvider>
+  );
+}
+
+/** The cart in the header, with how many items are in it. */
+function CartButton() {
+  const { count } = useCart();
+  return (
+    <Link to="/cart/" className="btn btn-ink relative min-h-11 px-3.5 text-[0.8rem] sm:px-4">
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Z" />
+        <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+      </svg>
+      <span className="hidden sm:inline">Cart</span>
+      <span className="sr-only sm:hidden">Cart</span>
+      <span aria-live="polite">
+        {count > 0 && (
+          <span className="absolute -top-1.5 -right-1.5 flex min-w-6 items-center justify-center rounded-full bg-leaf px-1.5 text-xs leading-6 font-bold text-white">
+            {count}
+            <span className="sr-only"> {count === 1 ? 'item' : 'items'}</span>
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+function Shell() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const { site, contact, social } = content;
@@ -66,7 +99,18 @@ export function Layout() {
         Skip to the page
       </a>
 
-      <header className="site-header sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md">
+      <p className="bg-brand px-4 py-2 text-center font-display text-[0.8rem] font-medium text-white sm:text-sm">
+        <span lang="ne">{site.taglineNp}</span>
+        <span className="mx-2" aria-hidden="true">
+          ·
+        </span>
+        Call to order{' '}
+        <a href={tel} className="font-semibold whitespace-nowrap text-white underline hover:text-white">
+          {contact.phone}
+        </a>
+      </p>
+
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-md">
         <div className="scroll-bar absolute inset-x-0 bottom-[-1px] h-[3px] origin-left bg-leaf" aria-hidden="true" />
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
           <Link to="/" className="shrink-0">
@@ -98,14 +142,15 @@ export function Layout() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <a href={tel} className="btn btn-primary min-h-11 px-4 sm:px-5">
+            <CartButton />
+            <a href={tel} className="btn btn-primary min-h-11 px-4 text-[0.8rem] sm:px-5">
               <PhoneIcon />
               <span className="sm:hidden">Call</span>
-              <span className="hidden sm:inline">{contact.phone}</span>
+              <span className="hidden tracking-[0.04em] sm:inline">{contact.phone}</span>
             </a>
             <button
               type="button"
-              className="inline-flex size-11 items-center justify-center rounded-full border-2 border-line text-ink lg:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-xl border-[1.5px] border-ink text-ink lg:hidden"
               aria-expanded={menuOpen}
               aria-controls="site-nav"
               onClick={() => setMenuOpen((open) => !open)}
@@ -201,6 +246,13 @@ export function Layout() {
                   {contact.phone}
                 </a>
               </p>
+              {hasGoogleReviews() && (
+                <p>
+                  <a className="font-semibold text-white hover:text-leaf" href={googleReviewUrl()} target="_blank" rel="noopener">
+                    Review us on Google
+                  </a>
+                </p>
+              )}
               <p>
                 <a className="break-all text-[0.95rem] text-white hover:text-leaf" href={`mailto:${contact.email}`}>
                   {contact.email}

@@ -184,7 +184,7 @@ await check('an address that does not exist shows the "not here" page with a way
 });
 
 await check('nothing is wider than the screen at 360, 390, 768, 1024 and 1440 px', async () => {
-  const kinds = ['/', '/products/', '/products/mixed-vegetable-pickle/', '/dealership/', '/support/', '/contact/'];
+  const kinds = ['/', '/products/', '/products/mixed-vegetable-pickle/', '/dealership/', '/support/', '/contact/', '/cart/'];
   for (const width of [360, 390, 768, 1024, 1440]) {
     for (const url of kinds) {
       const { page, context } = await open(site.url, url, { width, height: 800 });
@@ -202,8 +202,15 @@ await check('nothing is wider than the screen at 360, 390, 768, 1024 and 1440 px
 await check('accessibility check (axe, WCAG 2 A and AA) on every kind of page, phone and computer', async () => {
   let checked = 0;
   for (const viewport of [{ width: 390, height: 800 }, { width: 1280, height: 800 }]) {
-    for (const url of ['/', '/products/', '/products/chatpat-masala/', '/dealership/', '/support/', '/contact/', '/no-such-page/']) {
+    for (const url of ['/', '/products/', '/products/chatpat-masala/', '/dealership/', '/support/', '/contact/', '/cart/', '/no-such-page/']) {
       const { page, context } = await open(site.url, url, viewport);
+      if (url === '/cart/') {
+        // A cart with things in it, and the checkout form showing its error messages.
+        await page.evaluate(() => localStorage.setItem('acharya-cart-v1', JSON.stringify({ 'mango-pickle': 2, 'millet-flour': 1 })));
+        await page.reload();
+        await page.getByRole('button', { name: 'Place order' }).click();
+        await page.locator('.field__error').first().waitFor();
+      }
       await page.evaluate(axeSource);
       const found = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }));
       const list = found.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(' ')}`);
@@ -347,6 +354,24 @@ await check('support form: needs a phone or an email; then arrives with product,
   await context.close();
 });
 
+await check('shop: "Buy now" on a product page sends the order to the system as a message', async () => {
+  const product = content.products.find((p) => typeof p.price === 'number');
+  const { page, context } = await open(site.url, `/products/${product.slug}/`);
+  await page.getByRole('button', { name: 'One more' }).click();
+  await page.getByRole('button', { name: 'Buy now' }).click();
+  await page.getByRole('heading', { name: 'Your cart' }).waitFor();
+  await field(page, 'Your name').fill('Hari');
+  await field(page, 'Phone').fill('9833333333');
+  await field(page, 'Street, tole or landmark').fill('Ward 3');
+  await field(page, 'Town and district').fill('Ratnanagar, Chitwan');
+  await page.getByRole('radio', { name: /Pay in advance/ }).check();
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await page.getByRole('heading', { name: /your order is in/ }).waitFor();
+  const got = api.state.received.at(-1);
+  expect(got.type === 'customer' && got.subject.startsWith('New order AF-') && got.message.includes(`2 × ${product.name}`) && got.message.includes('Pay in advance'), `system got ${JSON.stringify(got)}`);
+  await context.close();
+});
+
 await check('the system says no (too many messages): its words are shown and nothing typed is lost', async () => {
   api.state.mode = 'refuse';
   const { page, context } = await open(site.url, '/contact/');
@@ -440,6 +465,41 @@ for (const [name, answer] of [
     await context.close();
   });
 }
+
+await check('shop: add to cart, change how many, checkout asks for what is missing, the order is emailed and the cart empties', async () => {
+  const { page, context } = await open(site.url, '/');
+  const seen = [];
+  await page.route('https://formsubmit.co/**', async (route) => {
+    seen.push(JSON.parse(route.request().postData() || '{}'));
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ success: 'true' }) });
+  });
+  const [first, second] = content.products.filter((p) => typeof p.price === 'number');
+  await page.getByRole('button', { name: new RegExp(`Add to cart ${first.name}`) }).first().click();
+  await page.getByRole('button', { name: new RegExp(`Add to cart ${second.name}`) }).first().click();
+  await page.getByRole('link', { name: /Cart/ }).first().click();
+  await page.getByRole('heading', { name: 'Your cart' }).waitFor();
+  await page.getByRole('button', { name: `One more ${first.name}` }).click();
+  const total = first.price * 2 + second.price;
+  await page.getByText(`Rs ${total}`).first().waitFor();
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await page.locator('.field__error').first().waitFor();
+  await field(page, 'Your name').fill('Gita Thapa');
+  await field(page, 'Phone').fill('9822222222');
+  await field(page, 'Email').fill('gita@example.com');
+  await field(page, 'Street, tole or landmark').fill('Near Ratnanagar chowk');
+  await field(page, 'Town and district').fill('Bharatpur, Chitwan');
+  await page.waitForTimeout(1600);
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await page.getByRole('heading', { name: /your order is in/ }).waitFor();
+  expect(seen.length === 1, `${seen.length} emails`);
+  const b = seen[0];
+  expect(b._subject.startsWith('New order AF-') && b._subject.includes(`Rs ${total}`), `subject: ${b._subject}`);
+  expect(b.Order.includes(`2 × ${first.name}`) && b.Order.includes(`1 × ${second.name}`) && b['Deliver to'].includes('Bharatpur'), `order: ${JSON.stringify(b)}`);
+  expect(b._replyto === 'gita@example.com' && b._autoresponse.includes('AF-'), 'no copy for the customer');
+  await page.goto(site.url + '/cart/');
+  await page.getByText('Your cart is empty').waitFor();
+  await context.close();
+});
 
 await check('a robot that fills the hidden box gets "sent" and nothing is emailed', async () => {
   const { page, context } = await open(site.url, '/contact/');
