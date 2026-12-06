@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { npDigits, type Product } from '../content';
+import { categoryName, npDigits, type Product } from '../content';
 import { Picture } from './Picture';
 
 /** The round price seal on a product photo: रु and the price in Nepali numerals, in chilli red. */
@@ -34,6 +34,9 @@ export function ProductCard({ product }: { product: Product }) {
             sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
             className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
+          <span className="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-ink">
+            {categoryName(product.category)}
+          </span>
           <PriceSeal price={product.price} />
         </div>
         <div className="mt-4 flex items-baseline justify-between gap-3 px-1">

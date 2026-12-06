@@ -25,6 +25,7 @@
   --color-line: #e4e0d2;
   --color-paper: #ffffff;
   --color-tint: #f6f5ef;
+  --color-wheat: #ecdcb4;
 
   --font-display: 'Rozha One', 'Noto Serif Devanagari', Georgia, serif;
   --font-sans: 'Mukta', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -83,6 +84,12 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 14 7 0l7 14z' fill='%230f2a1b'/%3E%3Cpath d='M14 14 21 0l7 14z' fill='%230e6b2e'/%3E%3Cpath d='M7 6l2 3-2 3-2-3z' fill='%23e9b124'/%3E%3Cpath d='M21 6l2 3-2 3-2-3z' fill='%23ffffff'/%3E%3C/svg%3E");
     background-size: 28px 14px;
     background-repeat: repeat-x;
+  }
+
+  /* A quiet woven texture for big colour fields (the hero), drawn from the same dhaka motif. */
+  .weave {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%23c98d0a' fill-opacity='0.28'%3E%3Cpath d='M28 4l10 14-10 14-10-14z'/%3E%3Cpath d='M0 32l6 9-6 9zM56 32l-6 9 6 9z'/%3E%3Ccircle cx='28' cy='46' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 56px 56px;
   }
 
   .btn {

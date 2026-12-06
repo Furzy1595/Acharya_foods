@@ -1,21 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { categories, content, digits, npDigits, products } from '../content';
+import { categories, content, digits, npDigits, products, type Product } from '../content';
 import { Heading } from '../components/Heading';
 import { Picture } from '../components/Picture';
-import { ProductGrid } from '../components/ProductCard';
+import { PriceSeal, ProductGrid } from '../components/ProductCard';
+import { categoryLook, categoryNp, featured, productsIn } from '../lib/categories';
 
 export function Home() {
   const { hero, story } = content.home;
   const { dealership, contact, nepali, site } = content;
   const [category, setCategory] = useState('all');
   const shown = category === 'all' ? products : products.filter((p) => p.category === category);
+  const showcase = featured(5);
+  const spotlight = featured(2);
 
   return (
     <>
-      {/* The hero is a field of mustard, the colour of the oil every jar is made with. */}
-      <section className="overflow-hidden bg-mustard">
-        <div className="wrap grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-20">
+      {/* Mustard, the colour of the oil every jar is made with, woven with the dhaka motif. */}
+      <section className="weave overflow-hidden bg-mustard">
+        <div className="wrap grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-20">
           <div>
             {hero.eyebrowNp && (
               <p className="font-display text-xl text-ink sm:text-2xl" lang="ne">
@@ -48,28 +51,35 @@ export function Home() {
               </Link>
             </div>
           </div>
-
-          <div className="relative mx-auto w-full max-w-[34rem] pb-10 lg:pb-0">
-            <figure className="rotate-[1.5deg] rounded-[2rem] bg-white p-3 shadow-[0_30px_60px_-30px_rgb(15_42_27/0.55)]">
-              <Picture
-                file={hero.image}
-                alt={hero.imageAlt}
-                sizes="(min-width: 1024px) 520px, 100vw"
-                eager
-                className="aspect-[4/3] w-full rounded-[1.5rem] object-cover"
-              />
-              {hero.photoCaptionNp && (
-                <figcaption className="px-2 pt-3 pb-1 text-right font-display text-xl text-ink" lang="ne">
-                  {hero.photoCaptionNp}
-                </figcaption>
-              )}
-            </figure>
-            {hero.stampNp && <Stamp lines={hero.stampNp} ring={hero.stampText ?? ''} year={site.established} />}
-          </div>
+          <Showcase items={showcase} stamp={hero.stampNp} ring={hero.stampText ?? ''} year={site.established} />
         </div>
       </section>
 
-      <section className="py-16 sm:py-24" id="products">
+      <Facts />
+
+      <section className="py-16 sm:py-24" aria-labelledby="kinds-title">
+        <div className="wrap">
+          <h2 id="kinds-title" className="heading flex flex-col gap-1">
+            <span className="text-2xl text-chilli sm:text-3xl" lang="ne">
+              के खोज्दै हुनुहुन्छ?
+            </span>
+            <span className="text-[2rem] leading-[1.1] sm:text-[2.6rem]">Find your jar</span>
+          </h2>
+          <CategoryTiles />
+        </div>
+      </section>
+
+      {spotlight.length > 0 && (
+        <section className="pb-16 sm:pb-24" aria-label="Customer favourites">
+          <div className="wrap grid gap-5 lg:grid-cols-2">
+            {spotlight.map((p) => (
+              <Spotlight key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="border-t border-line py-16 sm:py-24" id="products">
         <div className="wrap">
           <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <Heading np={nepali?.products}>Our products</Heading>
@@ -89,16 +99,25 @@ export function Home() {
       </section>
 
       <section className="bg-mustard-soft py-16 sm:py-24" id="story">
-        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
-          <div>
-            <p className="font-display text-[clamp(5.5rem,18vw,9rem)] leading-none text-leaf" lang="ne">
+        <div className="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="relative">
+            <Picture
+              file={hero.image}
+              alt={hero.imageAlt}
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="aspect-[4/3] w-full rounded-[2rem] object-cover"
+            />
+            <p
+              className="absolute -bottom-6 left-6 rounded-[1.25rem] bg-leaf px-5 py-3 font-display text-4xl leading-none text-white sm:text-5xl"
+              lang="ne"
+            >
               {npDigits(site.established)}
             </p>
-            <p className="mt-4 max-w-md text-xl leading-relaxed text-ink">{story.lead}</p>
           </div>
-          <div>
+          <div className="pt-6 lg:pt-0">
             <Heading np={nepali?.story}>{story.title}</Heading>
-            <div className="mt-6 max-w-[38rem] space-y-4 text-lg text-ink-soft">
+            <p className="mt-6 text-xl leading-relaxed text-ink">{story.lead}</p>
+            <div className="mt-4 max-w-[38rem] space-y-4 text-lg text-ink-soft">
               {story.paragraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -179,11 +198,207 @@ export function Home() {
   );
 }
 
+/**
+ * The product shelf in the hero: one product from each kind, turning every few seconds like
+ * a shop's window display. Stops while the visitor points at it, focuses it, or prefers less motion.
+ */
+function Showcase({ items, stamp, ring, year }: { items: Product[]; stamp?: string[]; ring: string; year: number }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || items.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % items.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [paused, items.length]);
+
+  if (items.length === 0) return null;
+  const current = items[index];
+
+  return (
+    <div
+      className="relative mx-auto w-full max-w-[32rem] pb-10 lg:pb-0"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <figure className="rotate-[1.5deg] rounded-[2rem] bg-white p-3 shadow-[0_30px_60px_-30px_rgb(15_42_27/0.55)]">
+        <div className="relative overflow-hidden rounded-[1.5rem] bg-tint">
+          {items.map((p, i) => (
+            <Link
+              key={p.id}
+              to={`/products/${p.slug}/`}
+              className={`block transition-opacity duration-700 ${i === index ? 'relative opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'}`}
+              aria-hidden={i === index ? undefined : true}
+              tabIndex={i === index ? undefined : -1}
+            >
+              <Picture
+                file={p.image}
+                alt={`${p.name} — Acharya Foods`}
+                sizes="(min-width: 1024px) 500px, 100vw"
+                eager={i === 0}
+                className="aspect-square w-full object-cover"
+              />
+              <PriceSeal price={p.price} />
+            </Link>
+          ))}
+        </div>
+        <figcaption className="flex items-center justify-between gap-3 px-2 pt-3 pb-1">
+          <span>
+            {current.nameNp && (
+              <span className="block font-display text-2xl leading-tight text-ink" lang="ne">
+                {current.nameNp}
+              </span>
+            )}
+            <span className="block font-semibold text-ink-soft">{current.name}</span>
+          </span>
+          {items.length > 1 && (
+            <span className="flex shrink-0 gap-1.5" role="group" aria-label="Choose a product to show">
+              {items.map((p, i) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="flex size-7 cursor-pointer items-center justify-center rounded-full"
+                  aria-label={`Show ${p.name}`}
+                  aria-pressed={i === index}
+                  onClick={() => setIndex(i)}
+                >
+                  <span className={`block h-2.5 rounded-full transition-all ${i === index ? 'w-6 bg-chilli' : 'w-2.5 bg-ink/30'}`} />
+                </button>
+              ))}
+            </span>
+          )}
+        </figcaption>
+      </figure>
+      {stamp && <Stamp lines={stamp} ring={ring} year={year} />}
+    </div>
+  );
+}
+
+/** A few true numbers, worked out from the content so they never go stale. */
+function Facts() {
+  const { site } = content;
+  const years = new Date().getFullYear() - site.established;
+  const facts = [
+    { value: npDigits(years), en: `${years} years`, text: 'of family recipes' },
+    { value: npDigits(products.length), en: `${products.length} products`, text: 'made in our kitchen' },
+    { value: npDigits(categories.length), en: `${categories.length} kinds`, text: 'pickles, spices, flour and more' },
+    { value: npDigits(0), en: 'Zero', text: 'artificial colours or preservatives' },
+  ];
+  return (
+    <section className="bg-forest text-white" aria-label="Acharya Foods in numbers">
+      <ul className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-4">
+        {facts.map((f) => (
+          <li key={f.text} className="flex items-center gap-4">
+            <span className="font-display text-5xl leading-none text-mustard sm:text-6xl" lang="ne" aria-hidden="true">
+              {f.value}
+            </span>
+            <span className="leading-snug">
+              <strong className="block font-semibold text-white">{f.en}</strong>
+              <span className="text-white/80">{f.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Every kind of product as a big coloured tile with a photo: the first thing to choose. */
+function CategoryTiles() {
+  return (
+    <ul className="mt-10 grid auto-rows-[15rem] gap-4 sm:grid-cols-2 lg:auto-rows-[17rem] lg:grid-cols-4">
+      {categories.map((c, i) => {
+        const items = productsIn(c.slug);
+        const look = categoryLook(c.slug);
+        const shown = items.find((p) => p.image);
+        const photo = shown?.image;
+        const big = i === 0;
+        return (
+          <li key={c.slug} className={big ? 'sm:col-span-2 lg:row-span-2' : ''}>
+            <Link
+              to={`/products/category/${c.slug}/`}
+              className={`group relative flex h-full overflow-hidden rounded-[2rem] no-underline ${look.bg} ${look.text}`}
+            >
+              <span className="relative z-10 flex flex-col justify-between p-6 sm:p-7">
+                <span>
+                  {categoryNp(c) && (
+                    <span className={`block font-display leading-none ${big ? 'text-6xl sm:text-7xl' : 'text-4xl'}`} lang="ne">
+                      {categoryNp(c)}
+                    </span>
+                  )}
+                  <span className={`mt-2 block font-display ${big ? 'text-3xl' : 'text-2xl'}`}>{c.name}</span>
+                </span>
+                <span className={`font-semibold ${look.soft}`}>
+                  {items.length} {items.length === 1 ? 'product' : 'products'}
+                  <span className="sr-only"> in {c.name}</span>
+                </span>
+              </span>
+              {photo && (
+                <span
+                  className={`absolute right-0 bottom-0 overflow-hidden rounded-tl-[2rem] ring-8 ring-white/20 ${
+                    big ? 'w-[58%] sm:w-[52%] lg:w-[64%]' : 'w-[46%]'
+                  }`}
+                >
+                  <Picture
+                    file={photo}
+                    alt={`${shown?.name} — Acharya Foods`}
+                    sizes="(min-width: 1024px) 360px, 50vw"
+                    className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A favourite, shown large in its category's colour. */
+function Spotlight({ product }: { product: Product }) {
+  const look = categoryLook(product.category);
+  return (
+    <article className={`grid overflow-hidden rounded-[2rem] sm:grid-cols-[1.1fr_1fr] ${look.bg} ${look.text}`}>
+      <div className="flex flex-col justify-center gap-3 p-7 sm:p-9">
+        <p className={`font-semibold ${look.soft}`}>{product.badge ?? 'A family favourite'}</p>
+        <h3 className="flex flex-col">
+          {product.nameNp && (
+            <span className="text-4xl leading-tight sm:text-5xl" lang="ne">
+              {product.nameNp}
+            </span>
+          )}
+          <span className="text-2xl">{product.name}</span>
+        </h3>
+        <p className={look.soft}>{product.description}</p>
+        <Link
+          to={`/products/${product.slug}/`}
+          className="btn mt-2 self-start border-2 border-current bg-transparent text-current hover:bg-white hover:text-forest"
+        >
+          See this product
+        </Link>
+      </div>
+      <div className="relative min-h-64">
+        <Picture
+          file={product.image}
+          alt={`${product.name} — Acharya Foods`}
+          sizes="(min-width: 1024px) 300px, 100vw"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <PriceSeal price={product.price} />
+      </div>
+    </article>
+  );
+}
+
 function Stamp({ lines, ring, year }: { lines: string[]; ring: string; year: number }) {
   // Like a real rubber stamp: words on the top arc, the year on the bottom arc, both reading upright.
   return (
     <svg
-      className="absolute -bottom-2 -left-3 size-32 -rotate-12 drop-shadow-[0_10px_16px_rgb(15_42_27/0.3)] sm:size-40 lg:-bottom-8 lg:-left-10"
+      className="absolute -top-6 -left-3 size-28 -rotate-12 drop-shadow-[0_10px_16px_rgb(15_42_27/0.3)] sm:size-36 lg:-top-10 lg:-left-12"
       viewBox="0 0 200 200"
       aria-hidden="true"
     >
