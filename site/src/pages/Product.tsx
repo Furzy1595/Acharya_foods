@@ -45,11 +45,11 @@ export function ProductPage() {
             </div>
             <div className="lg:pt-4">
               {product.badge && (
-                <p className="inline-block rounded-full bg-mustard px-4 py-1 font-display font-bold text-night">{product.badge}</p>
+                <p className="inline-block rounded-full bg-sun px-4 py-1 font-display font-semibold text-coal">{product.badge}</p>
               )}
               <h1 className="mt-4 flex flex-col gap-1">
                 {product.nameNp && (
-                  <span className="text-[clamp(3rem,9vw,5rem)] leading-[1] text-chilli" lang="ne">
+                  <span className="text-[clamp(3rem,9vw,5rem)] leading-[1] text-brand" lang="ne">
                     {product.nameNp}
                   </span>
                 )}
@@ -62,8 +62,8 @@ export function ProductPage() {
                   <p className="mt-8 mb-3 font-semibold">What goes into the jar</p>
                   <ul className="flex flex-wrap gap-2">
                     {product.ingredients.map((x) => (
-                      <li key={x.text} className="rounded-full bg-mustard-soft px-4 py-1.5">
-                        <span lang="ne" className="font-display font-bold">
+                      <li key={x.text} className="rounded-full bg-tint px-4 py-1.5">
+                        <span lang="ne" className="font-display font-semibold">
                           {x.np}
                         </span>{' '}
                         <span className="text-ink-soft">{x.text}</span>
@@ -80,7 +80,7 @@ export function ProductPage() {
                   Stock it in your shop
                 </Link>
               </div>
-              <p className="mt-6 border-l-4 border-mustard pl-4 text-ink-soft">No artificial colours, flavours or preservatives.</p>
+              <p className="mt-6 border-l-4 border-leaf pl-4 text-ink-soft">No artificial colours, flavours or preservatives.</p>
             </div>
           </div>
         </div>

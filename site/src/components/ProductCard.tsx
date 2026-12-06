@@ -3,19 +3,19 @@ import { categoryName, npDigits, type Product } from '../content';
 import { stageOf } from '../lib/categories';
 import { ProductShot } from './ProductShot';
 
-/** The round price seal: रु and the price in Nepali numerals, in chilli red. */
+/** The round price seal: रु and the price in Nepali numerals, in the jar-lid yellow. */
 export function PriceSeal({ price, large = false, inverse = false }: { price?: number | null; large?: boolean; inverse?: boolean }) {
   if (price === null || price === undefined) return null;
   return (
     <span
-      className={`absolute z-10 flex flex-col items-center justify-center rounded-full font-display shadow-lg ${inverse ? 'bg-white text-chilli' : 'bg-chilli text-white'} ${
+      className={`absolute z-10 flex flex-col items-center justify-center rounded-full font-display shadow-lg ${inverse ? 'bg-white text-brand' : 'bg-sun text-coal'} ${
         large ? 'top-6 right-6 size-28' : 'top-4 right-4 size-16'
       }`}
     >
       <span className={`leading-none font-semibold ${large ? 'text-lg' : 'text-xs'}`} lang="ne">
         रु
       </span>
-      <span className={`leading-none font-extrabold ${large ? 'text-4xl' : 'text-xl'}`} lang="ne">
+      <span className={`leading-none font-bold ${large ? 'text-4xl' : 'text-xl'}`} lang="ne">
         {npDigits(price)}
       </span>
       {large && <span className="mt-1 font-sans text-sm leading-none font-semibold">Rs {price}</span>}
@@ -26,7 +26,7 @@ export function PriceSeal({ price, large = false, inverse = false }: { price?: n
 export function ProductCard({ product }: { product: Product }) {
   const hasPrice = product.price !== null && product.price !== undefined;
   return (
-    <li className="product-card">
+    <li className="product-card reveal">
       <Link to={`/products/${product.slug}/`} className="group block text-ink no-underline hover:text-ink">
         <div className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem] ${stageOf(product.category)}`}>
           <span className="absolute top-4 left-4 z-10 rounded-full bg-white/90 px-3 py-1 text-sm font-semibold text-ink">
@@ -42,13 +42,13 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="mt-4 flex items-start justify-between gap-3 px-1">
           <div>
             {product.nameNp && (
-              <p className="font-display text-2xl leading-tight font-bold text-ink group-hover:text-chilli" lang="ne">
+              <p className="font-display text-2xl leading-tight font-semibold text-ink group-hover:text-brand" lang="ne">
                 {product.nameNp}
               </p>
             )}
             <p className="font-semibold text-ink-soft group-hover:underline">{product.name}</p>
           </div>
-          {hasPrice && <p className="shrink-0 rounded-full bg-tint px-3 py-1 font-display text-lg font-bold text-ink">Rs {product.price}</p>}
+          {hasPrice && <p className="shrink-0 rounded-full bg-coal px-3 py-1 font-display text-base font-semibold text-white">Rs {product.price}</p>}
         </div>
       </Link>
     </li>

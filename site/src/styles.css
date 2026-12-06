@@ -1,47 +1,58 @@
 @import 'tailwindcss';
-@import '@fontsource/baloo-2/600.css';
-@import '@fontsource/baloo-2/700.css';
-@import '@fontsource/baloo-2/800.css';
-@import '@fontsource/mukta/400.css';
-@import '@fontsource/mukta/600.css';
-@import '@fontsource/mukta/700.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/poppins/800.css';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/noto-sans-devanagari/index.css';
 
-/* Acharya Foods.
-   Products are the heroes: each one is cut out of its photo and stands on a soft coloured
-   "stage" in its category's colour, like a jar on a shop shelf under a warm light.
-   - Night green for the hero and the dark bands; mustard for light and for actions on dark.
-   - Chilli red for prices and the Nepali words people come for.
-   - One family for headings in both scripts (Baloo 2, round and confident, made for Devanagari),
-     Mukta for everything you read. */
+/* Poppins draws Nepali numerals (२०६३) in the Western shapes. This face covers only those ten
+   digits, so they always show in true Devanagari shapes, whatever the font around them. */
+@font-face {
+  font-family: 'NP Digits';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0966-096F;
+}
+
+/* Acharya Foods, in the colours of its logo: leaf green and black on white.
+   - leaf: the logo's own green (#14a212), for big shapes, and for text on black.
+   - brand: the same green a little deeper, so text and buttons on white are easy to read.
+   - coal: the logo's black, for the dark bands and the footer.
+   - sun: a little of the yellow from the jar lids, only for small highlights.
+   Poppins is round and geometric like the logo's lettering, and it has Nepali letters too,
+   so both languages share one voice. Inter is for reading. */
 @theme {
-  --color-night: #10261a;
-  --color-night-2: #183424;
-  --color-mustard: #f2b321;
-  --color-mustard-soft: #fdf0c9;
-  --color-mustard-deep: #c98d0a;
-  --color-chilli: #b3261e;
-  --color-chilli-deep: #8e1c16;
-  --color-leaf: #0e6b2e;
-  --color-leaf-deep: #0a5223;
-  --color-forest: #10261a;
-  --color-ink: #142a1d;
-  --color-ink-soft: #4b5b50;
-  --color-line: #e3e6df;
   --color-paper: #ffffff;
-  --color-tint: #f3f5f0;
-  --color-wheat: #ecdcb4;
+  --color-mist: #f4f8f1;
+  --color-coal: #0d110c;
+  --color-coal-2: #1b2219;
+  --color-leaf: #14a212;
+  --color-leaf-deep: #0f7d0d;
+  --color-brand: #0f7d0d;
+  --color-brand-deep: #0b5f0a;
+  --color-sun: #ffc928;
+  --color-sun-soft: #fff3cc;
+  --color-sun-deep: #c99400;
+  --color-ink: #0d110c;
+  --color-ink-soft: #4c564a;
+  --color-line: #e3e9df;
+  --color-tint: #eef6ea;
+  --color-wheat: #f3efe4;
 
   /* Stages: the soft colour behind a product, by category. */
-  --color-stage-pickles: #f8dcd2;
-  --color-stage-spices: #fbe6a9;
-  --color-stage-flour: #efe4cc;
-  --color-stage-snacks: #d8ead2;
-  --color-stage-seasoning: #dfe7ee;
+  --color-stage-pickles: #e7f4e1;
+  --color-stage-spices: #fff1c7;
+  --color-stage-flour: #f3efe4;
+  --color-stage-snacks: #eaf2dc;
+  --color-stage-seasoning: #edf1ee;
 
-  --font-display: 'Baloo 2', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-sans: 'Mukta', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'NP Digits', 'Poppins', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  --font-sans: 'NP Digits', 'Inter Variable', 'Noto Sans Devanagari Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --container-page: 78rem;
+  --container-page: 80rem;
 }
 
 @layer base {
@@ -55,16 +66,16 @@
   h1,
   h2,
   h3 {
-    @apply font-display font-extrabold leading-[1.05] tracking-[-0.01em] text-balance;
+    @apply font-display font-bold leading-[1.05] tracking-[-0.025em] text-balance;
   }
   a {
-    @apply text-leaf underline decoration-1 underline-offset-[0.2em];
+    @apply text-brand underline decoration-1 underline-offset-[0.2em];
   }
   a:hover {
-    @apply text-leaf-deep;
+    @apply text-brand-deep;
   }
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-chilli;
+    @apply outline-3 outline-offset-2 outline-brand;
   }
   img {
     @apply h-auto max-w-full;
@@ -87,31 +98,31 @@
 
   /* A warm light behind products on dark backgrounds. */
   .glow {
-    background: radial-gradient(closest-side, rgb(242 179 33 / 0.55), rgb(242 179 33 / 0.18) 55%, transparent 100%);
+    background: radial-gradient(closest-side, rgb(20 162 18 / 0.35), rgb(20 162 18 / 0.1) 55%, transparent 100%);
   }
 
   /* A product cut-out standing on its stage, with a shadow on the floor. */
   .cutout {
-    filter: drop-shadow(0 18px 18px rgb(16 38 26 / 0.28)) drop-shadow(0 4px 4px rgb(16 38 26 / 0.18));
+    filter: drop-shadow(0 22px 22px rgb(13 17 12 / 0.22)) drop-shadow(0 4px 5px rgb(13 17 12 / 0.14));
   }
 
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 font-display text-[1.05rem] font-bold no-underline transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 font-display text-[1rem] font-semibold no-underline transition-all duration-200 hover:-translate-y-0.5;
   }
   .btn-primary {
-    @apply bg-leaf text-white hover:bg-leaf-deep hover:text-white;
+    @apply bg-brand text-white shadow-[0_10px_24px_-10px_rgb(15_125_13/0.6)] hover:bg-brand-deep hover:text-white;
   }
   .btn-ink {
-    @apply bg-night text-white hover:bg-night-2 hover:text-white;
+    @apply bg-coal text-white hover:bg-coal-2 hover:text-white;
   }
   .btn-outline {
-    @apply border-2 border-current bg-transparent text-ink hover:bg-ink hover:text-white;
+    @apply border-2 border-ink/15 bg-white text-ink hover:border-ink hover:bg-ink hover:text-white;
   }
-  .btn-mustard {
-    @apply bg-mustard text-night hover:bg-mustard-soft hover:text-night;
+  .btn-sun {
+    @apply bg-sun text-coal hover:bg-white hover:text-coal;
   }
   .btn-ghost-light {
-    @apply border-2 border-white/40 bg-transparent text-white hover:border-white hover:bg-white hover:text-night;
+    @apply border-2 border-white/40 bg-transparent text-white hover:border-white hover:bg-white hover:text-coal;
   }
   .btn[disabled] {
     @apply cursor-wait opacity-70;
@@ -122,11 +133,11 @@
   }
 
   .chip {
-    @apply inline-flex min-h-11 items-center rounded-full bg-tint px-5 font-display text-base font-semibold text-ink no-underline transition-colors hover:bg-mustard-soft hover:text-ink;
+    @apply inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 font-display text-[0.95rem] font-medium text-ink no-underline transition-colors hover:border-brand hover:text-brand;
   }
   .chip[aria-pressed='true'],
   .chip.active {
-    @apply bg-night text-white hover:bg-night hover:text-white;
+    @apply border-brand bg-brand text-white hover:bg-brand hover:text-white;
   }
 
   /* Forms */
@@ -137,7 +148,7 @@
   .field input,
   .field select,
   .field textarea {
-    @apply block w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base text-ink transition-colors focus:border-leaf focus:outline-none;
+    @apply block w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base text-ink transition-colors focus:border-brand focus:outline-none;
   }
   .field textarea {
     @apply resize-y;
@@ -145,7 +156,7 @@
   .field--error input,
   .field--error select,
   .field--error textarea {
-    @apply border-chilli;
+    @apply border-brand;
   }
   .field__hint {
     @apply ml-2 text-sm font-normal text-ink-soft;
@@ -154,18 +165,18 @@
     @apply text-sm font-normal text-ink-soft;
   }
   .field__error {
-    @apply mt-1.5 text-sm font-semibold text-chilli;
+    @apply mt-1.5 text-sm font-semibold text-brand;
   }
 
   .faq summary {
-    @apply flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-lg font-bold;
+    @apply flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-lg font-semibold;
   }
   .faq summary::-webkit-details-marker {
     display: none;
   }
   .faq summary::after {
     content: '+';
-    @apply text-3xl leading-none text-chilli transition-transform;
+    @apply text-3xl leading-none text-brand transition-transform;
   }
   .faq[open] summary::after {
     transform: rotate(45deg);
@@ -180,7 +191,7 @@
   }
 }
 
-/* The one orchestrated moment: on first load the products rise onto their shelf, one after another. */
+/* On first load the products rise onto their shelf, one after another. */
 @keyframes rise {
   from {
     transform: translateY(2.5rem) scale(0.96);
@@ -191,4 +202,77 @@
 }
 .rise {
   animation: rise 900ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+/* A line of words that keeps sliding past. Two copies side by side, so it never ends. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+
+/* Horizontal shelves you scroll sideways (with a finger, a trackpad or the arrow buttons). */
+.rail {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > * {
+  scroll-snap-align: start;
+}
+
+/* Scroll effects, where the browser can tie them to scrolling (no script needed).
+   Text only moves, it never fades, so it is always readable; pictures may also fade in.
+   Browsers without this support simply show everything in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes reveal-up {
+      from {
+        transform: translateY(3.5rem);
+      }
+    }
+    @keyframes reveal-pic {
+      from {
+        opacity: 0;
+        transform: translateY(3rem) scale(0.94);
+      }
+    }
+    @keyframes drift {
+      from {
+        transform: translateY(14%);
+      }
+      to {
+        transform: translateY(-14%);
+      }
+    }
+    @keyframes grow-bar {
+      from {
+        transform: scaleX(0);
+      }
+    }
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .reveal-pic {
+      animation: reveal-pic linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 70%;
+    }
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    .scroll-bar {
+      animation: grow-bar linear both;
+      animation-timeline: scroll(root);
+    }
+  }
 }

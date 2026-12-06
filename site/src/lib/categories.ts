@@ -21,11 +21,11 @@ const STAGE: Record<string, string> = {
 
 /** Strong colour for a big feature band. Each pair passes WCAG AA. */
 const BOLD: Record<string, { bg: string; text: string; soft: string }> = {
-  pickles: { bg: 'bg-chilli', text: 'text-white', soft: 'text-white/85' },
-  spices: { bg: 'bg-mustard', text: 'text-night', soft: 'text-night/80' },
-  flour: { bg: 'bg-wheat', text: 'text-night', soft: 'text-night/80' },
+  pickles: { bg: 'bg-brand', text: 'text-white', soft: 'text-white/85' },
+  spices: { bg: 'bg-sun', text: 'text-coal', soft: 'text-coal/80' },
+  flour: { bg: 'bg-wheat', text: 'text-coal', soft: 'text-coal/80' },
   snacks: { bg: 'bg-leaf', text: 'text-white', soft: 'text-white/85' },
-  seasoning: { bg: 'bg-night', text: 'text-white', soft: 'text-white/80' },
+  seasoning: { bg: 'bg-coal', text: 'text-white', soft: 'text-white/80' },
 };
 
 export function categoryNp(category: Category | string): string | undefined {

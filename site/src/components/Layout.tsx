@@ -15,8 +15,8 @@ const NAV = [
 ];
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-full px-4 py-2 text-base font-semibold no-underline transition-colors hover:bg-mustard-soft hover:text-ink ${
-    isActive ? 'active bg-mustard-soft text-ink' : 'text-ink'
+  `block rounded-full px-4 py-2 text-base font-semibold no-underline transition-colors hover:bg-tint hover:text-brand ${
+    isActive ? 'active bg-tint text-brand' : 'text-ink'
   }`;
 
 export function Layout() {
@@ -60,13 +60,14 @@ export function Layout() {
   return (
     <>
       <a
-        className="absolute -top-16 left-2 z-50 rounded-full bg-forest px-4 py-2 font-semibold text-white no-underline focus:top-2"
+        className="absolute -top-16 left-2 z-50 rounded-full bg-coal px-4 py-2 font-semibold text-white no-underline focus:top-2"
         href="#main"
       >
         Skip to the page
       </a>
 
-      <header className="site-header sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md">
+        <div className="scroll-bar absolute inset-x-0 bottom-[-1px] h-[3px] origin-left bg-leaf" aria-hidden="true" />
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
           <Link to="/" className="shrink-0">
             <img src={logo} alt={`${site.name}, home`} width={900} height={591} className="h-12 w-auto lg:h-14" />
@@ -120,14 +121,14 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="site-footer bg-forest text-white/85">
+      <footer className="site-footer bg-coal text-white/85">
         <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.2fr_1fr_1.7fr]">
           <div>
             <Link to="/" className="font-display text-3xl text-white no-underline hover:text-white">
               {site.name}
             </Link>
             {site.taglineNp && (
-              <p className="mt-1 font-display text-xl text-mustard" lang="ne">
+              <p className="mt-1 font-display text-xl font-semibold text-leaf" lang="ne">
                 {site.taglineNp}
               </p>
             )}
@@ -135,7 +136,7 @@ export function Layout() {
           </div>
           {/* Footer titles are labels, not headings, so each page's own headings stay its outline. */}
           <nav aria-labelledby="footer-explore">
-            <p id="footer-explore" className="mb-3 font-display text-xl font-bold text-mustard">
+            <p id="footer-explore" className="mb-3 font-display text-lg font-semibold text-leaf">
               Explore
             </p>
             <ul className="space-y-1.5">
@@ -154,7 +155,7 @@ export function Layout() {
             </ul>
           </nav>
           <nav aria-labelledby="footer-categories">
-            <p id="footer-categories" className="mb-3 font-display text-xl font-bold text-mustard">
+            <p id="footer-categories" className="mb-3 font-display text-lg font-semibold text-leaf">
               Our products
             </p>
             <ul className="space-y-1.5">
@@ -168,7 +169,7 @@ export function Layout() {
             </ul>
           </nav>
           <nav aria-labelledby="footer-popular">
-            <p id="footer-popular" className="mb-3 font-display text-xl font-bold text-mustard">
+            <p id="footer-popular" className="mb-3 font-display text-lg font-semibold text-leaf">
               Popular
             </p>
             <ul className="space-y-1.5">
@@ -182,7 +183,7 @@ export function Layout() {
             </ul>
           </nav>
           <div>
-            <p className="mb-3 font-display text-xl font-bold text-mustard">Get in touch</p>
+            <p className="mb-3 font-display text-lg font-semibold text-leaf">Get in touch</p>
             <address className="space-y-2 not-italic">
               <p className="font-semibold text-white">{contact.addressName}</p>
               <p>
@@ -196,12 +197,12 @@ export function Layout() {
               </p>
               <p>
                 Call or WhatsApp{' '}
-                <a className="font-semibold whitespace-nowrap text-white hover:text-mustard" href={tel}>
+                <a className="font-semibold whitespace-nowrap text-white hover:text-leaf" href={tel}>
                   {contact.phone}
                 </a>
               </p>
               <p>
-                <a className="break-all text-[0.95rem] text-white hover:text-mustard" href={`mailto:${contact.email}`}>
+                <a className="break-all text-[0.95rem] text-white hover:text-leaf" href={`mailto:${contact.email}`}>
                   {contact.email}
                 </a>
               </p>
@@ -210,7 +211,7 @@ export function Layout() {
               <ul className="flex flex-wrap gap-3 pt-3">
                 {socials.map((s) => (
                   <li key={s.label}>
-                    <a className="text-white hover:text-mustard" href={s.url} rel="noopener me">
+                    <a className="text-white hover:text-leaf" href={s.url} rel="noopener me">
                       {s.label}
                     </a>
                   </li>
@@ -229,7 +230,7 @@ export function Layout() {
         </div>
       </footer>
       {/* Room for the phone bar, so it never covers the end of the page. */}
-      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-forest md:hidden" aria-hidden="true" />
+      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-coal md:hidden" aria-hidden="true" />
 
       {/* Phones: the two things people come for, always under the thumb. */}
       <nav
@@ -239,7 +240,7 @@ export function Layout() {
         <a className="btn btn-primary min-h-12 px-3 text-base whitespace-nowrap" href={tel}>
           <PhoneIcon /> Call us
         </a>
-        <Link className="btn btn-mustard min-h-12 px-3 text-base whitespace-nowrap" to={onDealership ? '/contact/' : '/dealership/'}>
+        <Link className="btn btn-sun min-h-12 px-3 text-base whitespace-nowrap" to={onDealership ? '/contact/' : '/dealership/'}>
           {onDealership ? 'Send a message' : 'Become a dealer'}
         </Link>
       </nav>
