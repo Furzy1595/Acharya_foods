@@ -121,10 +121,8 @@ export function Layout() {
       </main>
 
       <footer className="site-footer bg-forest text-white/85">
-        <div className="bg-paper">
-          <NepalScene />
-        </div>
-        <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.3fr]">
+        <NepalScene />
+        <div className="wrap grid gap-10 pt-6 pb-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.3fr]">
           <div>
             <p className="font-display text-3xl text-white">{site.name}</p>
             {site.taglineNp && (

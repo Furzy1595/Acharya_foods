@@ -1,131 +1,143 @@
 /**
- * The top of the footer: the Himalaya at the back, terraced green hills, a river winding down
- * from the mountains, a pagoda temple on the right hill, a stupa with prayer flags on the left.
- * The page's white sky fades into the night green of the footer through the layers.
+ * The top of the footer: the Himalaya at night-green dusk, with a river winding down from the
+ * mountains. Every layer fades into the footer's own green, so the scene and the footer are one.
  */
-const FLAG_COLOURS = ['#2f6fb3', '#ffffff', '#b3261e', '#0e6b2e', '#f2b321'];
+const FAR: [number, number][] = [
+  [0, 196], [70, 166], [120, 180], [200, 112], [240, 132], [300, 74], [345, 114], [390, 100],
+  [470, 152], [540, 124], [610, 66], [650, 90], [700, 44], [760, 104], [820, 90], [900, 138],
+  [960, 104], [1030, 54], [1080, 94], [1120, 80], [1200, 134], [1270, 98], [1330, 124], [1400, 88], [1440, 104],
+];
+/** Peaks (by index in FAR) that carry snow. */
+const SNOWY = [3, 5, 10, 12, 17, 23];
 
-function flags(x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, count: number) {
-  return Array.from({ length: count }, (_, i) => {
-    const t = (i + 0.7) / (count + 0.4);
-    const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t ** 2 * x1;
-    const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t ** 2 * y1;
-    return { x, y, fill: FLAG_COLOURS[i % FLAG_COLOURS.length] };
-  });
+function snowCap(i: number) {
+  const [px, py] = FAR[i];
+  const [lx, ly] = FAR[i - 1];
+  const [rx, ry] = FAR[i + 1];
+  const depth = Math.min(ly - py, ry - py) * 0.55;
+  const at = (x: number, y: number, d: number) => [px + ((x - px) * d) / (y - py), py + d];
+  const [l1x, l1y] = at(lx, ly, depth);
+  const [r1x, r1y] = at(rx, ry, depth);
+  const [, l2y] = at(lx, ly, depth * 0.6);
+  const [, r2y] = at(rx, ry, depth * 0.7);
+  const f = (n: number) => n.toFixed(1);
+  // A ragged lower edge, like snow giving way to rock.
+  return `M${px} ${py} L${f(r1x)} ${f(r1y)} L${f(px + (r1x - px) * 0.45)} ${f(r2y)} L${f(px + (r1x - px) * 0.2)} ${f(py + depth * 0.9)} L${f(px - (px - l1x) * 0.15)} ${f(l2y)} L${f(px - (px - l1x) * 0.5)} ${f(py + depth * 0.95)} L${f(l1x)} ${f(l1y)}Z`;
 }
 
+/** The river: a band that meanders along two curves and widens as it comes towards you. */
+const RIVER = [
+  [[704, 238], [672, 247], [592, 254], [604, 270]],
+  [[604, 270], [614, 284], [748, 290], [742, 326]],
+];
+function riverPath() {
+  const pts: { lx: number; ly: number; rx: number; ry: number }[] = [];
+  const N = 30;
+  RIVER.forEach((p, s) => {
+    for (let i = s === 0 ? 0 : 1; i <= N; i++) {
+      const t = i / N;
+      const u = 1 - t;
+      const c = [u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3];
+      const d = [-3 * u * u, 3 * u * u - 6 * u * t, 6 * u * t - 3 * t * t, 3 * t * t];
+      const x = c.reduce((a, k, j) => a + k * p[j][0], 0);
+      const y = c.reduce((a, k, j) => a + k * p[j][1], 0);
+      const dx = d.reduce((a, k, j) => a + k * p[j][0], 0);
+      const dy = d.reduce((a, k, j) => a + k * p[j][1], 0);
+      const len = Math.hypot(dx, dy) || 1;
+      const g = (s + t) / RIVER.length;
+      const w = 1 + 30 * g ** 1.7;
+      pts.push({ lx: x - (dy / len) * w, ly: y + (dx / len) * w, rx: x + (dy / len) * w, ry: y - (dx / len) * w });
+    }
+  });
+  const f = (n: number) => n.toFixed(1);
+  const left = pts.map((q) => `${f(q.lx)} ${f(q.ly)}`);
+  const right = [...pts].reverse().map((q) => `${f(q.rx)} ${f(q.ry)}`);
+  return `M${left.join(' L')} L${right.join(' L')}Z`;
+}
+
+const farPath = `M${FAR.map(([x, y]) => `${x} ${y}`).join(' L')} L1440 320 L0 320Z`;
+
 export function NepalScene() {
-  const left = flags(121, 266, 180, 286, 240, 254, 9);
-  const right = flags(1300, 300, 1350, 318, 1402, 296, 7);
   return (
     <svg
-      className="block aspect-[4/1] min-h-[170px] w-full"
-      viewBox="0 0 1440 360"
+      className="block aspect-[9/2] min-h-[160px] w-full"
+      viewBox="0 0 1440 320"
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
       focusable="false"
     >
-      {/* morning sun behind the peaks */}
-      <circle cx="985" cy="78" r="34" fill="#f2b321" opacity="0.35" />
-      <circle cx="985" cy="78" r="20" fill="#f2b321" opacity="0.55" />
+      <defs>
+        <linearGradient id="ns-far" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5d8068" />
+          <stop offset="0.75" stopColor="#10261a" />
+        </linearGradient>
+        <linearGradient id="ns-mid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a5d46" />
+          <stop offset="0.8" stopColor="#10261a" />
+        </linearGradient>
+        <linearGradient id="ns-hill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#26473a" />
+          <stop offset="1" stopColor="#10261a" />
+        </linearGradient>
+        <linearGradient id="ns-near" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1a3828" />
+          <stop offset="1" stopColor="#10261a" />
+        </linearGradient>
+        <linearGradient id="ns-snow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0.35" />
+        </linearGradient>
+        <linearGradient id="ns-river" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e4f2ee" stopOpacity="0.95" />
+          <stop offset="0.5" stopColor="#a6cfc5" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#6c9f92" stopOpacity="0.75" />
+        </linearGradient>
+        <linearGradient id="ns-mist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.07" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="ns-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#10261a" stopOpacity="0" />
+          <stop offset="1" stopColor="#10261a" />
+        </linearGradient>
+      </defs>
 
       {/* the Himalaya */}
+      <path d={farPath} fill="url(#ns-far)" />
+      <g fill="url(#ns-snow)">
+        {SNOWY.map((i) => (
+          <path key={i} d={snowCap(i)} />
+        ))}
+      </g>
+
+      {/* mist in the valleys */}
+      <rect x="0" y="150" width="1440" height="90" fill="url(#ns-mist)" />
+
+      {/* the front range */}
       <path
-        d="M0 210 L90 170 L150 190 L240 110 L300 150 L360 122 L430 60 L500 130 L560 116 L640 160 L720 90 L790 40 L860 110 L930 96 L1000 140 L1080 80 L1150 126 L1220 100 L1300 150 L1380 120 L1440 140 L1440 360 L0 360Z"
-        fill="#cfdcd2"
+        d="M0 226 L80 200 L150 214 L250 176 L330 204 L420 186 L520 220 L600 202 L680 232 L780 206 L860 226 L960 192 L1060 216 L1150 186 L1250 220 L1340 200 L1440 214 L1440 320 L0 320Z"
+        fill="url(#ns-mid)"
       />
-      <g fill="#ffffff">
-        <path d="M222 126 L240 110 L258 128 L250 124 L242 133 L234 124Z" />
-        <path d="M403 84 L430 60 L457 86 L446 80 L437 92 L428 80 L417 90Z" />
-        <path d="M705 105 L720 90 L736 105 L726 101 L718 109Z" />
-        <path d="M758 72 L790 40 L823 74 L810 67 L800 80 L790 67 L777 78Z" />
-        <path d="M1057 100 L1080 80 L1103 101 L1092 95 L1084 105 L1076 94 L1066 103Z" />
-        <path d="M1203 113 L1220 100 L1237 115 L1228 110 L1220 117 L1212 110Z" />
-      </g>
 
-      {/* birds */}
-      <g fill="none" stroke="#4d7a5c" strokeWidth="2.2" strokeLinecap="round">
-        <path d="M560 150 q7 -7 13 0 q7 -7 13 0" />
-        <path d="M600 132 q5 -5 10 0 q5 -5 10 0" />
-        <path d="M1240 170 q6 -6 12 0 q6 -6 12 0" />
-      </g>
-
-      {/* green hills, far to near */}
+      {/* rolling hills */}
       <path
-        d="M0 250 C120 210 220 220 320 240 C420 260 500 205 620 215 C740 225 820 260 940 240 C1060 220 1160 200 1280 225 C1360 240 1400 235 1440 230 L1440 360 L0 360Z"
-        fill="#8fb39a"
+        d="M0 262 C150 238 300 242 440 256 C560 268 630 252 700 244 C780 236 860 254 980 262 C1120 270 1280 240 1440 250 L1440 320 L0 320Z"
+        fill="url(#ns-hill)"
       />
+
+      {/* the river, from the mountains to the plains */}
       <path
-        d="M0 282 C140 252 260 256 380 276 C480 291 560 256 680 259 C820 263 900 296 1040 281 C1150 269 1250 246 1440 266 L1440 360 L0 360Z"
-        fill="#4d7a5c"
+        d={riverPath()}
+        fill="url(#ns-river)"
       />
-      {/* terraces on the hill */}
-      <g fill="none" stroke="#5f8c6d" strokeWidth="2" opacity="0.8">
-        <path d="M430 288 C480 280 540 268 600 266" />
-        <path d="M450 298 C500 290 560 279 630 276" />
-        <path d="M940 292 C990 286 1040 282 1090 279" />
+      <g fill="none" stroke="#ffffff" strokeLinecap="round" opacity="0.45">
+        <path d="M640 256 C626 260 618 266 620 272" strokeWidth="1.3" />
+        <path d="M672 288 C700 292 724 298 738 306" strokeWidth="1.8" />
       </g>
 
-      {/* pagoda temple */}
-      <g fill="#10261a">
-        <rect x="1155" y="256" width="50" height="9" rx="1" />
-        <rect x="1164" y="238" width="32" height="18" />
-        <path d="M1144 242 L1160 228 L1200 228 L1216 242Z" />
-        <rect x="1168" y="216" width="24" height="12" />
-        <path d="M1150 219 L1164 206 L1196 206 L1210 219Z" />
-        <rect x="1172" y="196" width="16" height="10" />
-        <path d="M1157 199 L1170 186 L1190 186 L1203 199Z" />
-      </g>
-      <rect x="1176" y="243" width="8" height="13" fill="#f2b321" opacity="0.9" />
-      <rect x="1178" y="168" width="4" height="18" fill="#f2b321" />
-      <circle cx="1180" cy="167" r="3.5" fill="#f2b321" />
-
-      {/* the river, coming down from the mountains */}
-      <path
-        d="M690 262 C702 271 660 281 640 293 C610 311 680 323 720 339 C756 352 706 360 664 360 L862 360 C842 351 832 341 802 331 C762 317 722 307 742 293 C756 283 732 271 720 262Z"
-        fill="#9cc3bd"
-      />
-      <g fill="none" stroke="#e3f0ec" strokeWidth="2.2" strokeLinecap="round" opacity="0.75">
-        <path d="M700 292 C690 302 716 314 746 323" />
-        <path d="M770 336 C786 342 800 348 812 354" />
-      </g>
-
-      {/* near hills */}
-      <path d="M0 320 C160 300 300 300 440 318 C540 331 600 318 640 326 C668 332 690 346 704 360 L0 360Z" fill="#24442f" />
-      <path d="M826 360 C838 346 852 336 876 328 C970 300 1100 305 1220 318 C1320 329 1380 313 1440 306 L1440 360Z" fill="#24442f" />
-
-      {/* stupa */}
-      <rect x="262" y="296" width="76" height="9" rx="1" fill="#e9e5d8" />
-      <path d="M270 297 A30 27 0 0 1 330 297Z" fill="#f7f5ee" />
-      <rect x="290" y="262" width="20" height="11" fill="#f2b321" />
-      <g fill="none" stroke="#10261a" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M294 267 q3 -2 6 0" />
-        <path d="M301 267 q3 -2 6 0" />
-      </g>
-      <path d="M292 262 L300 230 L308 262Z" fill="#f2b321" />
-      <g stroke="#c98d0a" strokeWidth="1.2">
-        <path d="M294 254 H306" />
-        <path d="M296 246 H304" />
-        <path d="M297 239 H303" />
-      </g>
-
-      {/* prayer flags */}
-      <g fill="#10261a">
-        <rect x="118" y="262" width="3.5" height="48" />
-        <rect x="238" y="250" width="3.5" height="50" />
-        <rect x="1298" y="296" width="3.5" height="34" />
-        <rect x="1400" y="292" width="3.5" height="34" />
-      </g>
-      <g fill="none" stroke="#10261a" strokeWidth="1">
-        <path d="M121 266 Q180 286 240 254" />
-        <path d="M1300 300 Q1350 318 1402 296" />
-      </g>
-      {[...left, ...right].map((f, i) => (
-        <path key={i} d={`M${f.x - 5} ${f.y} h10 l-5 12z`} fill={f.fill} stroke="#10261a" strokeWidth="0.4" />
-      ))}
-
-      {/* the ground the footer stands on */}
-      <path d="M0 346 C300 336 600 353 900 346 C1150 341 1300 351 1440 343 L1440 360 L0 360Z" fill="#10261a" />
+      {/* everything settles into the footer */}
+      <rect x="0" y="262" width="1440" height="58" fill="url(#ns-fade)" />
     </svg>
   );
 }
