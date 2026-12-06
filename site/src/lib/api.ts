@@ -81,7 +81,7 @@ function relayAddress(): string {
  * The Google Apps Script web app that sends forms from the business's own Gmail
  * (see docs/apps-script/README.md). Put its address here, or in "forms.gmailScript" in content/site.json.
  */
-const GMAIL_SCRIPT = '';
+const GMAIL_SCRIPT = 'https://script.google.com/macros/s/AKfycbyJ3I2koNBgOq8RdqIxz34p8ZHrbUWjuFnqgUb0s7A2c4KSzUf617XGoe8Rj71qw94E/exec';
 
 export function gmailScript(): string {
   const env = import.meta.env.VITE_GMAIL_SCRIPT as string | undefined;
