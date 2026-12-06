@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { content, digits, findProduct, products } from '../content';
 import { inquiryLines, isConnected, sendInquiry, type Inquiry, type InquiryType } from '../lib/api';
 import { ChatIcon, CheckIcon, MailIcon, PhoneIcon } from './Icons';
@@ -180,18 +180,18 @@ export function InquiryForm({ type, productSlug }: Props) {
 
   if (status.step === 'sent') {
     return (
-      <div className="form-result" ref={resultRef} tabIndex={-1} role="status">
-        <span className="form-result__mark">
+      <div className="form-result py-4 focus:outline-none" ref={resultRef} tabIndex={-1} role="status">
+        <span className="mb-4 inline-flex size-14 items-center justify-center rounded-full bg-leaf text-white">
           <CheckIcon />
         </span>
-        <h3>{words.sentTitle}</h3>
-        <p>{words.sentText}</p>
+        <h3 className="text-3xl">{words.sentTitle}</h3>
+        <p className="mt-2 text-lg">{words.sentText}</p>
         {status.reference && (
-          <p>
+          <p className="mt-2">
             Your reference is <strong>{status.reference}</strong>. Mention it if you call us about this.
           </p>
         )}
-        <button type="button" className="btn btn-outline" onClick={() => setStatus({ step: 'writing' })}>
+        <button type="button" className="btn btn-outline mt-6" onClick={() => setStatus({ step: 'writing' })}>
           Write another message
         </button>
       </div>
@@ -201,10 +201,10 @@ export function InquiryForm({ type, productSlug }: Props) {
   if (status.step === 'handoff') {
     const wa = whatsappLink();
     return (
-      <div className="form-result form-result--handoff" ref={resultRef} tabIndex={-1} role="status">
+      <div className="form-result space-y-3 py-2 focus:outline-none" ref={resultRef} tabIndex={-1} role="status">
         {status.why === 'not-connected' ? (
           <>
-            <h3>Your email app has the message</h3>
+            <h3 className="text-3xl">Your email app has the message</h3>
             <p>
               Press send there to finish. If no email app opened, use one of these — what you wrote is already filled
               in.
@@ -212,14 +212,14 @@ export function InquiryForm({ type, productSlug }: Props) {
           </>
         ) : (
           <>
-            <h3>Not sent yet</h3>
+            <h3 className="text-3xl">Not sent yet</h3>
             <p>
               The website could not send it just now. What you wrote is kept — send it one of these ways instead, or
               go back and try again in a minute.
             </p>
           </>
         )}
-        <div className="handoff-actions">
+        <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:flex-wrap">
           <a className="btn btn-primary" href={mailto()}>
             <MailIcon /> Send by email
           </a>
@@ -232,7 +232,7 @@ export function InquiryForm({ type, productSlug }: Props) {
             <PhoneIcon /> Call {contact.phone}
           </a>
         </div>
-        <button type="button" className="link-button" onClick={() => setStatus({ step: 'writing' })}>
+        <button type="button" className="mt-2 cursor-pointer font-semibold text-leaf underline underline-offset-4 hover:text-leaf-deep" onClick={() => setStatus({ step: 'writing' })}>
           {status.why === 'unreachable' ? 'Back to the form to try again' : 'Back to the form'}
         </button>
       </div>
@@ -242,14 +242,14 @@ export function InquiryForm({ type, productSlug }: Props) {
   const sending = status.step === 'sending';
 
   return (
-    <form className="inquiry-form" onSubmit={submit} noValidate ref={formRef}>
+    <form className="space-y-5" onSubmit={submit} noValidate ref={formRef}>
       <Field name="name" error={err('name')} label="Your name" required>
         {(id, a) => (
           <input id={id} {...a} type="text" autoComplete="name" required maxLength={120} value={values.name} onChange={(e) => set('name')(e.target.value)} />
         )}
       </Field>
 
-      <div className="field-row">
+      <div className="grid gap-5 sm:grid-cols-2">
         <Field name="phone" error={err('phone')} label="Phone" required={type === 'dealer'}>
           {(id, a) => (
             <input id={id} {...a} type="tel" inputMode="tel" autoComplete="tel" required={type === 'dealer'} maxLength={30} value={values.phone} onChange={(e) => set('phone')(e.target.value)} />
@@ -269,7 +269,7 @@ export function InquiryForm({ type, productSlug }: Props) {
               <input id={id} {...a} type="text" autoComplete="organization" maxLength={160} value={values.businessName} onChange={(e) => set('businessName')(e.target.value)} />
             )}
           </Field>
-          <div className="field-row">
+          <div className="grid gap-5 sm:grid-cols-2">
             <Field name="businessType" error={err('businessType')} label="Type of business" required>
               {(id, a) => (
                 <select id={id} {...a} required value={values.businessType} onChange={(e) => set('businessType')(e.target.value)}>
@@ -292,15 +292,16 @@ export function InquiryForm({ type, productSlug }: Props) {
       )}
 
       {type === 'dealer' && (
-        <fieldset className="choices">
-          <legend>
+        <fieldset>
+          <legend className="field-legend mb-2">
             Products you would like to stock <span className="field__hint">Choose any; you can change your mind later</span>
           </legend>
-          <div className="choices__grid">
+          <div className="grid gap-2 sm:grid-cols-2">
             {products.map((p) => (
-              <label key={p.slug} className="choice">
+              <label key={p.slug} className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-line bg-white px-3 py-2.5 has-[:checked]:border-leaf has-[:checked]:bg-mustard-soft">
                 <input
                   type="checkbox"
+                  className="mt-1 size-5 accent-leaf"
                   checked={interested.includes(p.slug)}
                   onChange={(e) =>
                     setInterested((list) => (e.target.checked ? [...list, p.slug] : list.filter((x) => x !== p.slug)))
@@ -309,7 +310,7 @@ export function InquiryForm({ type, productSlug }: Props) {
                 <span>
                   {p.name}
                   {p.nameNp && (
-                    <span className="choice__np" lang="ne">
+                    <span className="block font-display text-ink-soft" lang="ne">
                       {p.nameNp}
                     </span>
                   )}
@@ -335,7 +336,7 @@ export function InquiryForm({ type, productSlug }: Props) {
               </select>
             )}
           </Field>
-          <div className="field-row">
+          <div className="grid gap-5 sm:grid-cols-2">
             <Field name="boughtAt" error={err('boughtAt')} label="Where did you buy it?" hint="Shop and town">
               {(id, a) => (
                 <input id={id} {...a} type="text" maxLength={160} value={values.boughtAt} onChange={(e) => set('boughtAt')(e.target.value)} />
@@ -377,15 +378,15 @@ export function InquiryForm({ type, productSlug }: Props) {
       </div>
 
       {status.step === 'writing' && status.problem && (
-        <p className="form-problem" role="alert">
+        <p className="rounded-xl bg-chilli/10 px-4 py-3 font-semibold text-chilli-deep" role="alert">
           {status.problem}
         </p>
       )}
 
-      <button type="submit" className="btn btn-primary btn-wide" disabled={sending}>
+      <button type="submit" className="btn btn-primary w-full text-lg" disabled={sending}>
         {sending ? 'Sending…' : connected ? words.send : 'Send by email'}
       </button>
-      <p className="form-note">
+      <p className="text-sm text-ink-soft">
         {type === 'dealer' ? 'Phone is needed' : 'A phone number or an email is needed'} so we can answer. We use your
         details only for that.
       </p>

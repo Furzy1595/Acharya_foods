@@ -14,19 +14,15 @@ const template = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
 // Fonts used above the fold: fetched early so the headline does not jump.
 const assets = await fs.readdir(path.join(dist, 'assets'));
 const pick = (re) => assets.find((f) => re.test(f));
-const fonts = [/^kalam-devanagari-700-normal-.*\.woff2$/, /^martel-latin-800-normal-.*\.woff2$/, /^mukta-latin-400-normal-.*\.woff2$/]
+const fonts = [/^rozha-one-devanagari-400-normal-.*\.woff2$/, /^rozha-one-latin-400-normal-.*\.woff2$/, /^mukta-latin-400-normal-.*\.woff2$/]
   .map(pick)
   .filter(Boolean)
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`);
 const media = JSON.parse(await fs.readFile(path.join(root, 'src/generated/media.json'), 'utf8'));
-const hero = media[site.home.hero.image];
-const heroPreload = hero
-  ? `<link rel="preload" as="image" imagesrcset="${hero.variants.map((v) => `${v.src} ${v.w}w`).join(', ')}" imagesizes="(min-width: 900px) 580px, 100vw" fetchpriority="high" />`
-  : '';
 
 const page = (url) => {
   const { html, head } = render(url);
-  const preloads = [...fonts, ...(url === '/' && heroPreload ? [heroPreload] : [])].join('\n    ');
+  const preloads = fonts.join('\n    ');
   return template.replace('<!--app-head-->', `${preloads}\n    ${head}`).replace('<!--app-html-->', html);
 };
 

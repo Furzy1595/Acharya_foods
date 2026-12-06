@@ -2,7 +2,7 @@
 
 The public website of Acharya Foods Udhog, [acharyafoods.com.np](https://acharyafoods.com.np).
 
-Built with React and TypeScript (Vite). Every page is written out as a finished HTML file when
+Built with React 19, React Router, TypeScript and Tailwind CSS 4 (Vite). Every page is written out as a finished HTML file when
 the site is built, so it loads fast on a phone, search engines read real text, and the site
 stays online when the office computer is off.
 
@@ -14,6 +14,7 @@ Not from the code. Everything the site says and shows is in two places:
 |------|-------|
 | Wording, products, prices, contact details, questions and answers | `site/content/site.json` |
 | Photos | `site/content/media/` |
+| Product cut-outs (the product alone, clear background, same name as its photo but `.png`) | `site/content/cutouts/` |
 
 The Acharya Foods business system writes these when somebody presses **Publish to website**
 there. Do not edit wording in `site/src/`. The format is described in
@@ -60,6 +61,7 @@ acharyafoods.com.np (Settings -> Pages). The finished pages are also kept at the
 |--------|---------------|
 | `site/content/` | What the site says and shows (written by the business system) |
 | `site/src/pages/` | One file per kind of page |
+| `site/src/styles.css` | Colours, fonts, category stage colours and the dhaka band (Tailwind theme) |
 | `site/src/components/` | Header and footer, product card, forms, pictures |
 | `site/src/lib/api.ts` | Sending a message to the business system |
 | `site/src/seo.ts` | Page titles, descriptions and link previews |
