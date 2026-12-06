@@ -185,12 +185,18 @@ async function sendByEmail(inquiry: Inquiry, meta: { page: string; startedAt: nu
   if (inquiry.email) {
     body._replyto = inquiry.email;
     body.email = inquiry.email;
-    body._autoresponse =
-      inquiry.type === 'order' && inquiry.order
-        ? `Namaste ${inquiry.name}, thank you for your order ${inquiry.order.number} from Acharya Foods.\n\n${orderText(inquiry.order)}\n\nWe will call you soon to confirm the delivery charge and the day it reaches you. — Acharya Foods, ${content.contact.phone}`
-        : inquiry.type === 'dealer'
-        ? `Namaste ${inquiry.name}, thank you for applying to become an Acharya Foods dealer. We have your application and will reach out within 48 hours. — Acharya Foods, ${content.contact.phone}`
-        : `Namaste ${inquiry.name}, thank you for writing to Acharya Foods. We have your message and will get back to you soon. — Acharya Foods, ${content.contact.phone}`;
+    // The copy the visitor receives straight away. FormSubmit sends it as plain text, so it is
+    // written like a short letter; the longer designed emails are in docs/email-templates.
+    const { contact, site } = content;
+    const sign = `\n\nDhanyabad,\nThe Acharya Foods family\n${contact.phone} · ${contact.email}\n${site.url.replace(/\/$/, '')}\n${contact.addressLine}`;
+    const order = inquiry.type === 'order' ? inquiry.order : undefined;
+    body._autoresponse = order
+      ? `Namaste ${inquiry.name},\n\nThank you for your order! Your order number is ${order.number}.\n\n${orderText(order)}\n\nDeliver to: ${order.address}, ${order.city}\nPayment: ${order.payment}\n\nWhat happens next:\n1. We call you on ${inquiry.phone ?? 'your phone'} to confirm the delivery charge and the day it reaches you.\n2. You pay: cash on delivery, or in advance (we send the payment details).\n3. We pack your order fresh and send it on its way.\n\nWant to change something? Just reply to this email.${sign}`
+      : inquiry.type === 'dealer'
+        ? `Namaste ${inquiry.name},\n\nThank you for applying to become an Acharya Foods dealer${inquiry.businessName ? ` with ${inquiry.businessName}` : ''}. We have your application.\n\nWhat happens next:\n1. We call you within 48 hours to learn about your shop and your customers.\n2. We send you our dealer price list and terms.\n3. You place your first order, and we deliver it to your shop.${sign}`
+        : inquiry.type === 'support'
+          ? `Namaste ${inquiry.name},\n\nThank you for telling us. We are sorry something was not right, and we have your request. Someone from our family will contact you soon to put it right.${sign}`
+          : `Namaste ${inquiry.name},\n\nThank you for writing to Acharya Foods. We have your message and will get back to you soon.${sign}`;
   }
   try {
     const response = await post(relayAddress(), body);
