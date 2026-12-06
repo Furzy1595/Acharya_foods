@@ -188,14 +188,14 @@ async function sendByEmail(inquiry: Inquiry, meta: { page: string; startedAt: nu
     // The copy the visitor receives straight away. FormSubmit sends it as plain text, so it is
     // written like a short letter; the longer designed emails are in docs/email-templates.
     const { contact, site } = content;
-    const sign = `\n\nDhanyabad,\nThe Acharya Foods family\n${contact.phone} · ${contact.email}\n${site.url.replace(/\/$/, '')}\n${contact.addressLine}`;
+    const sign = `\n\nDhanyabad,\nAcharya Foods\n${contact.addressLine}\n${contact.phone} · ${contact.email}\n${site.url.replace(/\/$/, '')}`;
     const order = inquiry.type === 'order' ? inquiry.order : undefined;
     body._autoresponse = order
       ? `Namaste ${inquiry.name},\n\nThank you for your order! Your order number is ${order.number}.\n\n${orderText(order)}\n\nDeliver to: ${order.address}, ${order.city}\nPayment: ${order.payment}\n\nWhat happens next:\n1. We call you on ${inquiry.phone ?? 'your phone'} to confirm the delivery charge and the day it reaches you.\n2. You pay: cash on delivery, or in advance (we send the payment details).\n3. We pack your order fresh and send it on its way.\n\nWant to change something? Just reply to this email.${sign}`
       : inquiry.type === 'dealer'
         ? `Namaste ${inquiry.name},\n\nThank you for applying to become an Acharya Foods dealer${inquiry.businessName ? ` with ${inquiry.businessName}` : ''}. We have your application.\n\nWhat happens next:\n1. We call you within 48 hours to learn about your shop and your customers.\n2. We send you our dealer price list and terms.\n3. You place your first order, and we deliver it to your shop.${sign}`
         : inquiry.type === 'support'
-          ? `Namaste ${inquiry.name},\n\nThank you for telling us. We are sorry something was not right, and we have your request. Someone from our family will contact you soon to put it right.${sign}`
+          ? `Namaste ${inquiry.name},\n\nThank you for telling us. We are sorry something was not right, and we have your request. We will contact you soon to put it right.${sign}`
           : `Namaste ${inquiry.name},\n\nThank you for writing to Acharya Foods. We have your message and will get back to you soon.${sign}`;
   }
   try {

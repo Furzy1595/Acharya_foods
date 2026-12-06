@@ -105,8 +105,9 @@ const button = (label, href, colour = C.brand) => `<table role="presentation" ce
 const note = (html) =>
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;"><tr><td style="border-left:4px solid ${C.leaf};padding:4px 0 4px 14px;font-family:${TEXT};font-size:14px;line-height:21px;color:${C.soft};">${html}</td></tr></table>`;
 
-const signoff = (who = 'The Acharya Foods family') =>
-  p(`Dhanyabad,<br><strong style="color:${C.ink};">${who}</strong><br>${contact.phone} · <a href="mailto:${contact.email}" style="color:${C.brand};">${contact.email}</a>`);
+/** Every email ends with the company: name, address and how to reach it (no personal names). */
+const signoff = () =>
+  p(`Dhanyabad,<br><strong style="color:${C.ink};">Acharya Foods</strong><br>${contact.addressLine}<br><a href="tel:${TEL}" style="color:${C.brand};">${contact.phone}</a> · <a href="mailto:${contact.email}" style="color:${C.brand};">${contact.email}</a>`);
 
 /** The whole email: logo and a tag on top, a green line, the words, and a black footer. */
 function layout({ tag, preheader, body }) {
@@ -333,7 +334,7 @@ const templates = [
         ['Dealer margin', f('XX%')],
         ['Minimum first order', `Rs ${f('amount')}`],
         ['Payment terms', f('Advance / Cash on delivery / 15 days credit')],
-        ['Your contact at Acharya Foods', `${f('Name')}, ${f('phone')}`],
+        ['Questions and orders', `${contact.phone} · ${contact.email}`],
       ]),
       h2('Please send us'),
       steps([`A copy of your PAN or VAT certificate.`, `A photo of your shop front.`, `Your first order (reply to this email with the products and quantities).`]),
@@ -406,8 +407,8 @@ const templates = [
         ['What we will do', f('Send a new jar free / Refund Rs amount')],
         ['When', f('Day, date')],
       ]),
-      p(`We have also told the team that packs that batch (${f('batch')}) so it does not happen again.`),
-      signoff(f('Your name') + ', Acharya Foods'),
+      p(`We have also checked the batch (${f('batch')}) so it does not happen again.`),
+      signoff(),
     ],
   },
 ];
