@@ -267,7 +267,7 @@ function CategoryTiles() {
           <li key={c.slug} className={big ? 'lg:col-span-3' : 'lg:col-span-2'}>
             <Link
               to={`/products/category/${c.slug}/`}
-              className={`group relative flex h-full min-h-[19rem] flex-col overflow-hidden rounded-[2.5rem] p-7 text-ink no-underline hover:text-ink sm:p-8 ${stageOf(c.slug)} ${big ? 'lg:min-h-[24rem]' : ''}`}
+              className={`group relative flex h-full min-h-[21rem] flex-col overflow-hidden rounded-[2.5rem] p-7 text-ink no-underline hover:text-ink sm:p-8 ${stageOf(c.slug)} ${big ? 'lg:min-h-[24rem]' : ''}`}
             >
               <span className="relative z-10">
                 {categoryNp(c) && (
@@ -281,7 +281,7 @@ function CategoryTiles() {
                   <span className="sr-only"> in {c.name}</span>
                 </span>
               </span>
-              <span className="pointer-events-none absolute inset-x-6 bottom-5 flex h-[55%] items-end justify-end gap-1 transition-transform duration-500 group-hover:-translate-y-2">
+              <span className="pointer-events-none absolute inset-x-6 bottom-5 flex h-[46%] items-end justify-end gap-1 transition-transform duration-500 group-hover:-translate-y-2">
                 {shown.map((p) => (
                   <ProductShot key={p.id} product={p} sizes="220px" decorative className="h-full max-w-[60%] object-bottom" />
                 ))}
@@ -315,9 +315,9 @@ function Spotlight({ product }: { product: Product }) {
         </div>
         <div className="order-1 lg:order-2">
           <p className={`font-display text-xl font-bold ${look.soft}`}>{product.badge ?? 'A family favourite'}</p>
-          <h2 id="spotlight-title" className="mt-2 flex flex-col">
+          <h2 id="spotlight-title" className="mt-5 flex flex-col">
             {product.nameNp && (
-              <span className="text-[clamp(3.5rem,12vw,6.5rem)] leading-[0.95]" lang="ne">
+              <span className="text-[clamp(3.5rem,12vw,6.5rem)] leading-[1.1]" lang="ne">
                 {product.nameNp}
               </span>
             )}
