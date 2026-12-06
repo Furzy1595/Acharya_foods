@@ -339,7 +339,7 @@ function CategoryTiles() {
               {photo && (
                 <span
                   className={`absolute right-0 bottom-0 overflow-hidden rounded-tl-[2rem] ring-8 ring-white/20 ${
-                    big ? 'w-[58%] sm:w-[52%] lg:w-[64%]' : 'w-[46%]'
+                    big ? 'w-[58%] sm:w-[52%] lg:w-[64%]' : 'w-[50%] lg:w-[60%]'
                   }`}
                 >
                   <Picture
