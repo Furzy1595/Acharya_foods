@@ -4,7 +4,7 @@ export function NotFound() {
   return (
     <section className="py-20 sm:py-28">
       <div className="wrap max-w-2xl">
-        <p className="font-display text-7xl text-chilli" lang="ne">
+        <p className="font-display text-7xl text-brand" lang="ne">
           ४०४
         </p>
         <h1 className="mt-4 text-[2.5rem]">This page is not here</h1>
