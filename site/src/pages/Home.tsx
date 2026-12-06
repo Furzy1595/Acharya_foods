@@ -7,6 +7,7 @@ import { Picture } from '../components/Picture';
 import { ProductGrid } from '../components/ProductCard';
 import { hasCutout, ProductShot } from '../components/ProductShot';
 import { categoryNp, productsIn } from '../lib/categories';
+import { googleMapEmbedUrl, googleMapsUrl, googleReviewUrl, hasGoogleReviews } from '../lib/reviews';
 
 export function Home() {
   const { hero, story } = content.home;
@@ -172,6 +173,8 @@ export function Home() {
         </div>
       </section>
 
+      {hasGoogleReviews() && <Reviews />}
+
       <section className="py-16 sm:py-24" id="contact">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div className="reveal">
@@ -202,6 +205,50 @@ export function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+/** Google reviews: ask for one, and show where the business is on Google Maps (with its rating). */
+function Reviews() {
+  const { site } = content;
+  return (
+    <section className="border-y border-line bg-mist py-16 sm:py-24" id="reviews" aria-labelledby="reviews-title">
+      <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16">
+        <div className="reveal">
+          <p className="kicker mb-3">Reviews</p>
+          <h2 id="reviews-title" className="text-[2.25rem] sm:text-5xl">
+            Loved our achar? Tell others on Google.
+          </h2>
+          <div className="mt-5 flex items-center gap-1 text-sun-deep" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <svg key={i} viewBox="0 0 24 24" className="size-7" fill="currentColor">
+                <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5Z" />
+              </svg>
+            ))}
+          </div>
+          <p className="lead mt-4">
+            Every review helps another family find real Nepali achar from {site.place.replace(/, Nepal$/, '')}. It takes a minute, and we read every one.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a className="btn btn-primary" href={googleReviewUrl()} target="_blank" rel="noopener">
+              Write a Google review
+            </a>
+            <a className="btn btn-outline" href={googleMapsUrl()} target="_blank" rel="noopener">
+              Read our reviews
+            </a>
+          </div>
+        </div>
+        <div className="reveal-pic overflow-hidden rounded-3xl border border-line bg-white shadow-[0_20px_40px_-28px_rgb(13_17_12/0.35)]">
+          <iframe
+            title={`${site.name} on Google Maps`}
+            src={googleMapEmbedUrl()}
+            className="block aspect-[4/3] w-full"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -267,9 +314,9 @@ function TrustBar() {
 function OrderStrip() {
   const { contact } = content;
   const items = [
-    { title: 'Order by phone', text: contact.phone, href: `tel:${digits(contact.phone)}` },
+    { title: 'Order online', text: 'Cash on delivery', to: '/products/' },
+    { title: 'Or order by phone', text: contact.phone, href: `tel:${digits(contact.phone)}` },
     { title: 'For shops and dealers', text: 'Wholesale prices', to: '/dealership/' },
-    { title: 'Made fresh', text: 'In small batches, by hand' },
   ];
   return (
     <div className="border-y border-line bg-mist">

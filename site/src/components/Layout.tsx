@@ -5,6 +5,8 @@ import { categories, content, digits } from '../content';
 import { seoFor } from '../seo';
 import { CloseIcon, MenuIcon, PhoneIcon } from './Icons';
 import { featured } from '../lib/categories';
+import { CartProvider, useCart } from '../lib/cart';
+import { googleReviewUrl, hasGoogleReviews } from '../lib/reviews';
 
 const NAV = [
   { to: '/products/', label: 'Products' },
@@ -20,6 +22,37 @@ const navLink = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export function Layout() {
+  return (
+    <CartProvider>
+      <Shell />
+    </CartProvider>
+  );
+}
+
+/** The cart in the header, with how many items are in it. */
+function CartButton() {
+  const { count } = useCart();
+  return (
+    <Link to="/cart/" className="btn btn-ink relative min-h-11 px-3.5 text-[0.8rem] sm:px-4">
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Z" />
+        <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+      </svg>
+      <span className="hidden sm:inline">Cart</span>
+      <span className="sr-only sm:hidden">Cart</span>
+      <span aria-live="polite">
+        {count > 0 && (
+          <span className="absolute -top-1.5 -right-1.5 flex min-w-6 items-center justify-center rounded-full bg-leaf px-1.5 text-xs leading-6 font-bold text-white">
+            {count}
+            <span className="sr-only"> {count === 1 ? 'item' : 'items'}</span>
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+function Shell() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const { site, contact, social } = content;
@@ -109,9 +142,7 @@ export function Layout() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link to="/products/" className="btn btn-ink hidden min-h-11 px-5 text-[0.8rem] sm:inline-flex">
-              Shop
-            </Link>
+            <CartButton />
             <a href={tel} className="btn btn-primary min-h-11 px-4 text-[0.8rem] sm:px-5">
               <PhoneIcon />
               <span className="sm:hidden">Call</span>
@@ -215,6 +246,13 @@ export function Layout() {
                   {contact.phone}
                 </a>
               </p>
+              {hasGoogleReviews() && (
+                <p>
+                  <a className="font-semibold text-white hover:text-leaf" href={googleReviewUrl()} target="_blank" rel="noopener">
+                    Review us on Google
+                  </a>
+                </p>
+              )}
               <p>
                 <a className="break-all text-[0.95rem] text-white hover:text-leaf" href={`mailto:${contact.email}`}>
                   {contact.email}

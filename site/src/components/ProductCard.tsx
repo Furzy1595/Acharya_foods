@@ -1,6 +1,39 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { categoryName, content, digits, npDigits, type Product } from '../content';
 import { Picture } from './Picture';
+import { canBuy, useCart } from '../lib/cart';
+import { CheckIcon } from './Icons';
+
+/** "Add to cart", which says "Added" for a moment so the visitor sees it worked. */
+export function AddToCart({ product, qty = 1, className = '', label = 'Add to cart' }: { product: Product; qty?: number; className?: string; label?: string }) {
+  const cart = useCart();
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (!added) return;
+    const t = window.setTimeout(() => setAdded(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [added]);
+  return (
+    <button
+      type="button"
+      className={`btn ${added ? 'btn-primary' : 'btn-ink'} ${className}`}
+      onClick={() => {
+        cart.add(product.slug, qty);
+        setAdded(true);
+      }}
+    >
+      {added ? (
+        <>
+          <CheckIcon /> Added
+        </>
+      ) : (
+        label
+      )}
+      <span className="sr-only"> {product.name}</span>
+    </button>
+  );
+}
 
 /** The round price seal: रु and the price in Nepali numerals, in the jar-lid yellow. */
 export function PriceSeal({ price, large = false, inverse = false }: { price?: number | null; large?: boolean; inverse?: boolean }) {
@@ -55,9 +88,13 @@ export function ProductCard({ product }: { product: Product }) {
           </p>
         )}
       </Link>
-      <a href={`tel:${digits(content.contact.phone)}`} className="btn btn-ink mt-4 min-h-11 w-full px-3 text-[0.75rem] sm:text-[0.85rem]">
-        Call to order<span className="sr-only"> {product.name}</span>
-      </a>
+      {canBuy(product) ? (
+        <AddToCart product={product} className="mt-4 min-h-11 w-full px-3 text-[0.75rem] sm:text-[0.85rem]" />
+      ) : (
+        <a href={`tel:${digits(content.contact.phone)}`} className="btn btn-ink mt-4 min-h-11 w-full px-3 text-[0.75rem] sm:text-[0.85rem]">
+          Call to order<span className="sr-only"> {product.name}</span>
+        </a>
+      )}
     </li>
   );
 }

@@ -1,5 +1,6 @@
 // What search engines and link previews read: title, description, canonical address,
 // preview picture and structured data (schema.org) for every page.
+import { googleMapsUrl, hasGoogleReviews } from './lib/reviews';
 import { categories, categoryName, content, findCategory, findProduct, media, products, type Product } from './content';
 
 export interface Seo {
@@ -10,6 +11,8 @@ export interface Seo {
   imageAlt?: string;
   jsonLd: object[];
   notFound?: boolean;
+  /** A working page that should not show in search results (the cart). */
+  noindex?: boolean;
 }
 
 const { site, contact, social } = content;
@@ -60,6 +63,7 @@ function organization(): object {
       addressCountry: 'NP',
     },
     areaServed: { '@type': 'Country', name: 'Nepal' },
+    ...(hasGoogleReviews() ? { hasMap: googleMapsUrl() } : {}),
     ...(prices.length ? { priceRange: `NPR ${Math.min(...prices)}–${Math.max(...prices)}` } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   };
@@ -102,6 +106,8 @@ function productLd(p: Product, path: string): object {
             price: p.price.toFixed(2),
             priceCurrency: 'NPR',
             itemCondition: 'https://schema.org/NewCondition',
+            availability: 'https://schema.org/InStock',
+            acceptedPaymentMethod: { '@type': 'PaymentMethod', name: 'Cash on delivery' },
             url: abs(path),
             seller: { '@id': ORG },
           },
@@ -250,6 +256,16 @@ export function seoFor(pathname: string): Seo {
     };
   }
 
+  if (parts[0] === 'cart' && parts.length === 1) {
+    return {
+      title: `Your cart | ${site.name}`,
+      description: fit(`Order Acharya Foods pickles, spices and flours online. Cash on delivery; we call you to confirm. Or call ${contact.phone}.`),
+      path,
+      jsonLd: [],
+      noindex: true,
+    };
+  }
+
   return {
     title: `Page not found | ${site.name}`,
     description: fit(site.description),
@@ -268,8 +284,8 @@ export function headTags(seo: Seo): string {
     `<title>${esc(seo.title)}</title>`,
     `<meta name="description" content="${esc(seo.description)}" />`,
     `<meta name="keywords" content="${esc(site.keywords)}" />`,
-    seo.notFound
-      ? `<meta name="robots" content="noindex" />`
+    seo.notFound || seo.noindex
+      ? `<meta name="robots" content="noindex${seo.noindex ? ', follow' : ''}" />`
       : `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />\n    <link rel="canonical" href="${esc(url)}" />`,
     `<meta property="og:title" content="${esc(seo.title)}" />`,
     `<meta property="og:description" content="${esc(seo.description)}" />`,

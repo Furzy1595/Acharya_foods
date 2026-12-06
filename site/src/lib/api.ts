@@ -8,7 +8,27 @@
 //    the form offers the same message by email, WhatsApp or phone instead.
 import { content, findProduct } from '../content';
 
-export type InquiryType = 'customer' | 'dealer' | 'support';
+export type InquiryType = 'customer' | 'dealer' | 'support' | 'order';
+
+export interface OrderLine {
+  slug: string;
+  name: string;
+  qty: number;
+  /** Price of one, in rupees. */
+  price: number;
+}
+
+export interface Order {
+  /** Our order number, e.g. AF-261206-4821. */
+  number: string;
+  lines: OrderLine[];
+  subtotal: number;
+  /** Street, tole or landmark. */
+  address: string;
+  /** Town or city, and district. */
+  city: string;
+  payment: string;
+}
 
 export interface Inquiry {
   type: InquiryType;
@@ -28,6 +48,16 @@ export interface Inquiry {
   /** Support requests. */
   boughtAt?: string;
   packDetails?: string;
+  /** Orders placed in the shop. */
+  order?: Order;
+}
+
+/** The order as lines of text: "2 × Mango Pickle (Rs 250) = Rs 500". */
+export function orderText(order: Order): string {
+  return [
+    ...order.lines.map((l) => `${l.qty} × ${l.name} (Rs ${l.price}) = Rs ${l.qty * l.price}`),
+    `Total for the products: Rs ${order.subtotal} (delivery charge to be confirmed)`,
+  ].join('\n');
 }
 
 export type SendResult =
@@ -79,8 +109,19 @@ async function post(url: string, body: unknown): Promise<Response> {
 
 async function sendToSystem(inquiry: Inquiry, meta: { page: string; startedAt: number; trap: string }): Promise<SendResult> {
   try {
+    const asMessage: Inquiry =
+      inquiry.type === 'order' && inquiry.order
+        ? {
+            ...inquiry,
+            type: 'customer',
+            subject: `New order ${inquiry.order.number}`,
+            message: [orderText(inquiry.order), '', `Deliver to: ${inquiry.order.address}, ${inquiry.order.city}`, `Payment: ${inquiry.order.payment}`, inquiry.message ? `Note: ${inquiry.message}` : '']
+              .filter(Boolean)
+              .join('\n'),
+          }
+        : inquiry;
     const response = await post(`${apiBase()}/api/public/inquiries`, {
-      ...inquiry,
+      ...asMessage,
       page: meta.page,
       // Two quiet checks against robots: a box people never see, and how long the form took.
       website: meta.trap,
@@ -100,6 +141,7 @@ const SUBJECT: Record<InquiryType, string> = {
   dealer: 'New dealership application',
   customer: 'New message from the website',
   support: 'New support request',
+  order: 'New order',
 };
 
 /** The message as labelled lines, in the order the office wants to read them. */
@@ -117,8 +159,12 @@ export function inquiryLines(inquiry: Inquiry): [string, string][] {
     ['Product', findProduct(inquiry.productSlug)?.name],
     ['Bought at', inquiry.boughtAt],
     ['Date or batch on the pack', inquiry.packDetails],
+    ['Order number', inquiry.order?.number],
+    ['Order', inquiry.order ? orderText(inquiry.order) : undefined],
+    ['Deliver to', inquiry.order ? `${inquiry.order.address}, ${inquiry.order.city}` : undefined],
+    ['Payment', inquiry.order?.payment],
     ['Subject', inquiry.subject],
-    [inquiry.type === 'dealer' ? 'About the business' : 'Message', inquiry.message],
+    [inquiry.type === 'dealer' ? 'About the business' : inquiry.type === 'order' ? 'Note' : 'Message', inquiry.message],
   ];
   return lines.filter((l): l is [string, string] => Boolean(l[1]));
 }
@@ -128,7 +174,9 @@ async function sendByEmail(inquiry: Inquiry, meta: { page: string; startedAt: nu
   if (meta.trap || Date.now() - meta.startedAt < 1500) return { ok: true, via: 'email' };
   const where = [inquiry.businessName, inquiry.location].filter(Boolean).join(', ');
   const body: Record<string, string> = {
-    _subject: `${SUBJECT[inquiry.type]}: ${inquiry.name}${where ? ` (${where})` : ''}`,
+    _subject: inquiry.order
+      ? `${SUBJECT.order} ${inquiry.order.number}: ${inquiry.name}, Rs ${inquiry.order.subtotal} (${inquiry.order.city})`
+      : `${SUBJECT[inquiry.type]}: ${inquiry.name}${where ? ` (${where})` : ''}`,
     _template: 'table',
     _captcha: 'false',
     ...Object.fromEntries(inquiryLines(inquiry)),
@@ -138,7 +186,9 @@ async function sendByEmail(inquiry: Inquiry, meta: { page: string; startedAt: nu
     body._replyto = inquiry.email;
     body.email = inquiry.email;
     body._autoresponse =
-      inquiry.type === 'dealer'
+      inquiry.type === 'order' && inquiry.order
+        ? `Namaste ${inquiry.name}, thank you for your order ${inquiry.order.number} from Acharya Foods.\n\n${orderText(inquiry.order)}\n\nWe will call you soon to confirm the delivery charge and the day it reaches you. — Acharya Foods, ${content.contact.phone}`
+        : inquiry.type === 'dealer'
         ? `Namaste ${inquiry.name}, thank you for applying to become an Acharya Foods dealer. We have your application and will reach out within 48 hours. — Acharya Foods, ${content.contact.phone}`
         : `Namaste ${inquiry.name}, thank you for writing to Acharya Foods. We have your message and will get back to you soon. — Acharya Foods, ${content.contact.phone}`;
   }
