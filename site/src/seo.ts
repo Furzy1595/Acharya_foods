@@ -1,7 +1,7 @@
 // What search engines and link previews read: title, description, canonical address,
 // preview picture and structured data (schema.org) for every page.
 import { googleMapsUrl, hasGoogleReviews } from './lib/reviews';
-import { categories, categoryName, content, findCategory, findProduct, media, products, type Product } from './content';
+import { categories, categoryName, content, findCategory, findProduct, media, policyPages, products, type Product } from './content';
 
 export interface Seo {
   title: string;
@@ -253,6 +253,18 @@ export function seoFor(pathname: string): Seo {
       path,
       image: heroImage,
       jsonLd: [...base, page('ContactPage', t), breadcrumbs([['Contact', path]])],
+    };
+  }
+
+  const policy = parts.length === 1 ? policyPages.find((p) => p.slug === parts[0]) : undefined;
+  if (policy) {
+    const t = title(policy.title);
+    return {
+      title: t,
+      description: fit(policy.description),
+      path,
+      image: heroImage,
+      jsonLd: [...base, page('WebPage', t), breadcrumbs([[policy.name, path]])],
     };
   }
 

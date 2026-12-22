@@ -248,5 +248,220 @@
         "answer": "Ratnanagar-3, Chitwan, Nepal."
       }
     ]
+  },
+  "policies": {
+    "updated": "Last updated: [Owner: date these pages go live]",
+    "checkoutNote": "Placing an order means you accept our terms. They are short:",
+    "businessTitle": "Acharya Foods Udhog",
+    "business": [
+      { "label": "Business registration number", "value": "[Owner: number]" },
+      { "label": "PAN/VAT number", "value": "[Owner: number]" },
+      { "label": "Food registration (DFTQC) number", "value": "[Owner: number]" },
+      { "label": "Department of Commerce online seller listing number", "value": "[Owner: number, once listed]" },
+      { "label": "Person who handles complaints", "value": "[Owner: name and phone]" }
+    ],
+    "pages": [
+      {
+        "slug": "privacy",
+        "name": "Privacy",
+        "title": "Privacy policy",
+        "titleNp": "गोपनीयता नीति",
+        "description": "What Acharya Foods does with the name, phone number and address you give us when you order or write to us, who sees them, and how to have them removed.",
+        "intro": "We ask only for what we need to answer you and bring you your order. We do not sell your details to anyone.",
+        "sections": [
+          {
+            "heading": "What we ask for",
+            "list": [
+              "When you order: your name, phone number, delivery address, what you ordered and how you want to pay. Your email address and a note are optional.",
+              "When you write to us or ask for help: your name, your message, and a phone number or email so we can answer.",
+              "When you apply to become a dealer: also your shop's name, type and location."
+            ]
+          },
+          {
+            "heading": "What we use it for",
+            "paragraphs": [
+              "To confirm, pack and deliver your order, to answer you, to put problems right, and to keep the business records the law asks for. We do not use your details for advertising unless you have said yes to it."
+            ]
+          },
+          {
+            "heading": "Who else sees it",
+            "list": [
+              "Google: orders and messages from this website reach us through Google's services and are kept in our Gmail and a Google Sheet.",
+              "FormSubmit: a form-to-email service we use only as a backup, when Google cannot be reached.",
+              "The people who deliver your parcel: your name, phone number, address and any amount to collect.",
+              "The authorities, only when the law requires it."
+            ],
+            "paragraphs": ["Google and FormSubmit may keep data on computers outside Nepal."]
+          },
+          {
+            "heading": "Your cart and cookies",
+            "paragraphs": [
+              "This website sets no advertising or tracking cookies. Your cart is saved in your own browser, on your own phone or computer, so it is still there when you come back. Clearing your browser's data removes it.",
+              "The website is hosted on GitHub Pages. Like every web host, GitHub records visitors' internet (IP) addresses for security."
+            ]
+          },
+          {
+            "heading": "How long we keep it",
+            "paragraphs": [
+              "Order records: [Owner: how long, check with your accountant what tax law requires]. Other messages: [Owner: how long, for example 1 year]."
+            ]
+          },
+          {
+            "heading": "See, correct or remove your details",
+            "paragraphs": [
+              "Call or email us and we will tell you what we hold about you, correct it, or remove it. We may have to keep the records of a sale for as long as the law requires."
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "refunds",
+        "name": "Refunds and returns",
+        "title": "Refund and return policy",
+        "titleNp": "फिर्ता नीति",
+        "description": "Damaged, wrong or not as described? Tell Acharya Foods and get a refund or a new one. How to return unopened products bought from our website, and by when.",
+        "intro": "If something is wrong with what we sent, we put it right: your money back, or a new one if you prefer.",
+        "sections": [
+          {
+            "heading": "Damaged, spoiled, wrong or not as described",
+            "paragraphs": [
+              "Please open the box when it arrives. If a jar is broken, a packet is spoiled, or you got something you did not order, take a photo and send it to us with your order number. Tell us within [Owner: how many days after delivery].",
+              "You choose: a full refund for that product, or a new one sent to you. You do not pay for the return or for the new delivery."
+            ]
+          },
+          {
+            "heading": "Changed your mind",
+            "paragraphs": [
+              "You can return a sealed product within 15 days if the seal is not broken, and get your money back or another product of the same price. For a product without a seal it is 7 days, if it is unused. We take nothing off the price of the product. Please keep the bill, we need to see it.",
+              "Who pays to send it back when nothing is wrong with it: [Owner: you or the customer]."
+            ]
+          },
+          {
+            "heading": "What we cannot take back",
+            "paragraphs": ["These limits do not apply when the product itself was faulty or not what you ordered."],
+            "list": [
+              "Food that has been opened or used, or whose seal is broken.",
+              "Products past the date on the pack.",
+              "Products changed or damaged after they reached you."
+            ]
+          },
+          {
+            "heading": "Cancelling an order",
+            "paragraphs": [
+              "Call us before we send your parcel and we cancel it free of charge. If you already paid, you get all of it back."
+            ]
+          },
+          {
+            "heading": "How you get your money",
+            "paragraphs": [
+              "We send refunds by [Owner: how, for example bank transfer, eSewa or Khalti] within [Owner: how many days] after we agree the refund."
+            ]
+          },
+          {
+            "heading": "If we do not agree",
+            "paragraphs": [
+              "Call, email or visit us and tell us why. We note every complaint and answer it within 15 days. You also keep all your rights under Nepal's consumer protection law."
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "delivery",
+        "name": "Delivery",
+        "title": "Delivery policy",
+        "titleNp": "डेलिभरी नीति",
+        "description": "Where Acharya Foods delivers in Nepal, what delivery costs, how long it takes, and what happens after you order pickles, spices and flours on our website.",
+        "intro": "We send orders from Ratnanagar, Chitwan. We always call you first, so you know the charge and the day before anything leaves.",
+        "sections": [
+          {
+            "heading": "After you order",
+            "list": [
+              "We call the phone number you gave to confirm the order, the delivery charge and the expected day.",
+              "You agree to the total. Until then nothing is sent and you owe nothing.",
+              "We pack your order and send it."
+            ]
+          },
+          {
+            "heading": "Where we deliver, cost and time",
+            "list": [
+              "Chitwan: [Owner: charge and days]",
+              "Kathmandu Valley: [Owner: charge and days]",
+              "Rest of Nepal: [Owner: which places, charge and days]",
+              "Free delivery on orders over: [Owner: amount, or remove this line]",
+              "Smallest order we deliver: [Owner: amount, or remove this line]"
+            ],
+            "paragraphs": ["We do not deliver outside Nepal."]
+          },
+          {
+            "heading": "Paying",
+            "paragraphs": [
+              "Pay in cash when the parcel reaches you, or in advance: we send you the payment details when we call to confirm."
+            ]
+          },
+          {
+            "heading": "If it is late or you are not there",
+            "paragraphs": [
+              "Roads, weather and festivals can slow a parcel down. If yours will be late we call you, and you may wait or cancel for a full refund.",
+              "If nobody can receive the parcel, we call you to agree a new day. Charge for a second delivery: [Owner: amount or none]."
+            ]
+          },
+          {
+            "heading": "When it arrives",
+            "paragraphs": [
+              "Please check the box. If something is broken or missing, take a photo and tell us: our refund and return policy says how we put it right."
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "terms",
+        "name": "Terms of sale",
+        "title": "Terms of sale",
+        "titleNp": "बिक्रीका सर्तहरू",
+        "description": "The terms for buying from the Acharya Foods website: how an order is confirmed, prices in Nepali rupees, payment, delivery, returns, allergies and complaints.",
+        "intro": "These terms apply when you buy from this website as a customer in Nepal. Dealers and shops get their own terms from us.",
+        "sections": [
+          {
+            "heading": "Your order",
+            "paragraphs": [
+              "Placing an order on the website is a request to buy. The sale is agreed when we call you and you say yes to the products, the delivery charge and the total. If we cannot reach you or something has run out, we do not send the order, and we return anything you paid."
+            ]
+          },
+          {
+            "heading": "Prices and payment",
+            "paragraphs": [
+              "Prices are in Nepali rupees. Whether they include VAT: [Owner: confirm]. The delivery charge is added and told to you before you agree.",
+              "You can pay in cash on delivery or in advance. If a price on the website is a clear mistake, we tell you the right price and you decide whether you still want the order."
+            ]
+          },
+          {
+            "heading": "Delivery, returns and refunds",
+            "paragraphs": ["Our delivery policy and our refund and return policy are part of these terms."]
+          },
+          {
+            "heading": "Our products",
+            "paragraphs": [
+              "Our food is made in small batches, so colour, taste and look can differ a little from one batch to the next and from the photos. Follow the storage advice and the date on the pack."
+            ]
+          },
+          {
+            "heading": "Allergies",
+            "paragraphs": [
+              "Some products contain mustard or soybeans, and different products are made in the same kitchen: [Owner: confirm]. If you have an allergy, call us before you order."
+            ]
+          },
+          {
+            "heading": "Complaints and the law",
+            "paragraphs": [
+              "Call, email, use the support form or visit us. We note every complaint and answer it within 15 days. These terms follow the law of Nepal, and nothing in them takes away your rights as a consumer."
+            ]
+          },
+          {
+            "heading": "Changes",
+            "paragraphs": ["We may update these terms. The ones on this page on the day you order are the ones that apply to your order."]
+          }
+        ]
+      }
+    ]
   }
 }

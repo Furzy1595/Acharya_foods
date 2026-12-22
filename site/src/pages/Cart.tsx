@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useLocation } from "react-router";
-import { content, digits, products } from "../content";
+import { content, digits, policyPages, products } from "../content";
 import { Picture } from "../components/Picture";
 import { CheckIcon, MailIcon, PhoneIcon } from "../components/Icons";
 import { canBuy, MAX_QTY, useCart } from "../lib/cart";
@@ -488,6 +488,27 @@ export function CartPage() {
               >
                 {sending ? "Placing your order…" : "Place order"}
               </button>
+              {/* New tabs, so what is typed in the form is not lost. */}
+              {content.policies && (
+                <div className="mt-3 text-sm text-ink-soft">
+                  <p>{content.policies.checkoutNote}</p>
+                  <ul className="flex flex-wrap gap-x-4">
+                    {policyPages.map((p) => (
+                      <li key={p.slug}>
+                        <a
+                          href={`/${p.slug}/`}
+                          target="_blank"
+                          rel="noopener"
+                          className="inline-flex min-h-11 items-center font-semibold"
+                        >
+                          {p.name}
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <p className="mt-3 text-sm text-ink-soft">
                 We use your details only for this order. Rather talk? Call{" "}
                 <a
