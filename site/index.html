@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#14a212" />
+    <meta name="theme-color" content="#0f7d0d" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!--app-head-->
   </head>
   <body>
-    <div id="root"><!--app-html--></div>
+    <!-- Cloudflare swaps email addresses for a "protected" placeholder, which breaks the page as it starts. These marks switch that off. -->
+    <!--email_off--><div id="root"><!--app-html--></div><!--/email_off-->
     <script type="module" src="/src/entry-client.tsx"></script>
   </body>
 </html>

@@ -15,15 +15,41 @@ const template = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
 // Fonts used above the fold: fetched early so the headline does not jump.
 const assets = await fs.readdir(path.join(dist, 'assets'));
 const pick = (re) => assets.find((f) => re.test(f));
-const fonts = [/^poppins-devanagari-800-normal-.*.woff2$/, /^poppins-latin-700-normal-.*.woff2$/, /^inter-latin-wght-normal-.*.woff2$/]
+const fonts = [/^baloo-2-latin-wght-normal-.*.woff2$/, /^mukta-latin-400-normal-.*.woff2$/]
   .map(pick)
   .filter(Boolean)
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`);
 const media = JSON.parse(await fs.readFile(path.join(root, 'src/generated/media.json'), 'utf8'));
 
+// Which places a page may load from or send to. GitHub Pages cannot send security headers, so the
+// rules travel in the page itself: scripts only from this site, forms only to our own services.
+const origin = (u) => (u && /^https?:/.test(u) ? new URL(u).origin : '');
+const sendTo = [
+  site.api?.baseUrl,
+  process.env.VITE_API_BASE,
+  site.forms?.relay,
+  site.forms?.gmailScript,
+  process.env.VITE_GMAIL_SCRIPT,
+  'https://script.google.com',
+  'https://script.googleusercontent.com', // Google answers Apps Script posts from here
+].map(origin).filter(Boolean);
+const policy = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${[...new Set(sendTo)].join(' ')}`,
+  'frame-src https://maps.google.com https://www.google.com',
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+const security = `<meta http-equiv="Content-Security-Policy" content="${policy}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`;
+
 const page = (url) => {
   const { html, head } = render(url);
-  const preloads = fonts.join('\n    ');
+  const preloads = [security, ...fonts].join('\n    ');
   return template.replace('<!--app-head-->', `${preloads}\n    ${head}`).replace('<!--app-html-->', html);
 };
 
@@ -57,14 +83,14 @@ const day = [published, changed].filter(Boolean).sort().pop() ?? new Date().toIS
 const xml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const imagesFor = (url) => {
   const files = [];
-  if (url === '/') files.push(site.home.hero.image, ...site.products.map((p) => p.image));
+  if (url === '/') files.push('range', ...site.products.map((p) => p.image));
   const slug = url.match(/^\/products\/([^/]+)\/$/)?.[1];
   const product = site.products.find((p) => p.slug === slug);
   if (product) files.push(product.image);
   const cat = url.match(/^\/products\/category\/([^/]+)\/$/)?.[1];
   if (cat) files.push(...site.products.filter((p) => p.category === cat).map((p) => p.image));
   if (url === '/products/') files.push(...site.products.map((p) => p.image));
-  return [...new Set(files)].filter((f) => media[f]).map((f) => base + media[f].variants[media[f].variants.length - 1].src);
+  return [...new Set(files)].filter((f) => media[f]).map((f) => base + (media[f].square ?? media[f].variants[media[f].variants.length - 1].src));
 };
 const priority = (url) => (url === '/' ? '1.0' : url.startsWith('/products/') ? '0.8' : '0.6');
 await fs.writeFile(

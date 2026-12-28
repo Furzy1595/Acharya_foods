@@ -28,9 +28,10 @@ The business system writes the whole file each time. `schemaVersion` is `1`.
 | `contact` | Address, phone, WhatsApp number (empty hides WhatsApp), email, wording of the contact page |
 | `social` | Facebook, Instagram, TikTok addresses. Empty ones are not shown |
 | `nepali` | The short Nepali lines shown beside the English headings: `products`, `story`, `dealership`, `support`, `contact`. Leave one out and only English shows |
-| `home.hero`, `home.story` | Wording and photo of the top of the home page and of "Our story". `home.hero.titleNp` is the large Nepali line at the top of the home page |
+| `home.hero`, `home.story` | Wording and photo of the top of the home page and of "Our story". `home.hero.bigNp` is no longer shown. `home.story.image` and `imageAlt` (optional) are the photo beside the story; without them the hero photo shows |
+| `home.promises`, `home.meals` | Optional. The four short promises under the first photo (`np`, `text`), and the dishes under "What are you cooking today?": each has `title`, `np`, `text`, `image`, `alt` and the slugs of the `products` it needs. Leave one out and that part is not shown, so keep them when publishing |
 | `categories[]` | `slug`, `name`, in the order they are shown; for search engines also `seoName` (the name people search for, used as the page heading and title, e.g. "Nepali Pickles (Achar)"), `seoTag` (added to each product's title, e.g. "– Nepali Achar") and `intro` (one or two sentences at the top of the category page). A category without products is not shown |
-| `products[]` | In the order they are shown: `id`, `slug` (the product's address, never change it once published), `name`, `nameNp`, `category`, `price` (rupees; leave out or `null` to show no price), `pack` (for example "400 g jar"; optional), `image` (a file name in `site/content/media/`), `description` |
+| `products[]` | In the order they are shown: `id`, `slug` (the product's address, never change it once published), `name`, `nameNp`, `category`, `price` (rupees; leave out or `null` to show no price), `pack` (for example "400 g jar"; optional), `image` (a file name in `site/content/media/`), `description`; optional `serve` (one line on how to eat it), `serveImage` and `serveAlt` (the photo beside it) |
 | `dealership` | Wording, the list of benefits, the kinds of business offered in the form |
 | `support` | Wording and the questions and answers. An empty list hides "Asked often" |
 

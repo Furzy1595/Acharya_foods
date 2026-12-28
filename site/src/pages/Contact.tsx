@@ -21,7 +21,7 @@ export function Contact() {
             {contact.title}
           </Heading>
           <p className="lead mt-5">{contact.intro}</p>
-          <ContactDetails />
+          <ContactDetails className="mt-8" />
           <p className="mt-8 text-ink-soft">
             A problem with something you bought? <Link to="/support/">Tell us here</Link>. Want to sell our products?{' '}
             <Link to="/dealership/">Apply for dealership</Link>.

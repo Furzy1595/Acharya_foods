@@ -17,7 +17,7 @@ const NAV = [
 ];
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-lg px-3 py-2 font-display text-[0.95rem] font-semibold no-underline transition-colors hover:text-brand lg:text-[0.8rem] lg:tracking-[0.14em] lg:uppercase xl:px-4 ${
+  `block rounded-lg px-3 py-2 font-display text-lg font-semibold no-underline transition-colors hover:text-brand xl:px-4 ${
     isActive ? 'active text-brand' : 'text-ink'
   }`;
 
@@ -33,7 +33,7 @@ export function Layout() {
 function CartButton() {
   const { count } = useCart();
   return (
-    <Link to="/cart/" className="btn btn-ink relative min-h-11 px-3.5 text-[0.8rem] sm:px-4">
+    <Link to="/cart/" className="btn btn-ink relative min-h-11 gap-0 px-3 sm:gap-2 sm:px-5">
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 7Z" />
         <path d="M9 10V6a3 3 0 0 1 6 0v4" />
@@ -99,19 +99,7 @@ function Shell() {
         Skip to the page
       </a>
 
-      <p className="bg-brand px-4 py-2 text-center font-display text-[0.8rem] font-medium text-white sm:text-sm">
-        <span lang="ne">{site.taglineNp}</span>
-        <span className="mx-2" aria-hidden="true">
-          ·
-        </span>
-        Call to order{' '}
-        <a href={tel} className="font-semibold whitespace-nowrap text-white underline hover:text-white">
-          {contact.phone}
-        </a>
-      </p>
-
-      <header className="site-header sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-md">
-        <div className="scroll-bar absolute inset-x-0 bottom-[-1px] h-[3px] origin-left bg-leaf" aria-hidden="true" />
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-paper">
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
           <Link to="/" className="shrink-0">
             <img src={logo} alt={`${site.name}, home`} width={900} height={591} className="h-12 w-auto lg:h-14" />
@@ -122,7 +110,7 @@ function Shell() {
             aria-label="Main"
             className={`${
               menuOpen ? 'block' : 'hidden'
-            } absolute inset-x-0 top-full border-b border-line bg-white px-5 pb-5 pt-2 shadow-[0_12px_24px_-16px_rgb(15_42_27/0.35)] lg:static lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+            } absolute inset-x-0 top-full border-b border-line bg-white px-5 pb-5 pt-2 shadow-lg lg:static lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
           >
             <ul className="flex flex-col gap-1 lg:flex-row lg:items-center">
               {NAV.map((item) => (
@@ -143,10 +131,10 @@ function Shell() {
 
           <div className="flex items-center gap-2">
             <CartButton />
-            <a href={tel} className="btn btn-primary min-h-11 px-4 text-[0.8rem] sm:px-5">
+            <a href={tel} className="btn btn-primary min-h-11 px-4 sm:px-5">
               <PhoneIcon />
               <span className="sm:hidden">Call</span>
-              <span className="hidden tracking-[0.04em] sm:inline">{contact.phone}</span>
+              <span className="hidden sm:inline">{contact.phone}</span>
             </a>
             <button
               type="button"
@@ -166,22 +154,22 @@ function Shell() {
         <Outlet />
       </main>
 
-      <footer className="site-footer bg-coal text-white/85">
-        <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.2fr_1fr_1.7fr]">
-          <div>
-            <Link to="/" className="font-display text-3xl text-white no-underline hover:text-white">
+      <footer className="site-footer bg-pine text-white/85">
+        <div className="wrap grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-[0.8fr_1.2fr_1fr_1.6fr] xl:grid-cols-[1.3fr_0.8fr_1.2fr_1fr_1.7fr] xl:gap-x-10">
+          <div className="col-span-2 md:col-span-4 xl:col-span-1">
+            <Link to="/" className="font-display text-4xl font-bold text-white no-underline hover:text-white">
               {site.name}
             </Link>
             {site.taglineNp && (
-              <p className="mt-1 font-display text-xl font-semibold text-leaf" lang="ne">
+              <p className="mt-1 font-display text-xl font-semibold text-sun" lang="ne">
                 {site.taglineNp}
               </p>
             )}
-            <p className="mt-4 max-w-xs">{site.footerBlurb}</p>
+            <p className="mt-4 max-w-md">{site.footerBlurb}</p>
           </div>
           {/* Footer titles are labels, not headings, so each page's own headings stay its outline. */}
           <nav aria-labelledby="footer-explore">
-            <p id="footer-explore" className="mb-3 font-display text-lg font-semibold text-leaf">
+            <p id="footer-explore" className="mb-3 font-display text-lg font-semibold text-sun">
               Explore
             </p>
             <ul className="space-y-1.5">
@@ -200,7 +188,7 @@ function Shell() {
             </ul>
           </nav>
           <nav aria-labelledby="footer-categories">
-            <p id="footer-categories" className="mb-3 font-display text-lg font-semibold text-leaf">
+            <p id="footer-categories" className="mb-3 font-display text-lg font-semibold text-sun">
               Our products
             </p>
             <ul className="space-y-1.5">
@@ -214,7 +202,7 @@ function Shell() {
             </ul>
           </nav>
           <nav aria-labelledby="footer-popular">
-            <p id="footer-popular" className="mb-3 font-display text-lg font-semibold text-leaf">
+            <p id="footer-popular" className="mb-3 font-display text-lg font-semibold text-sun">
               Popular
             </p>
             <ul className="space-y-1.5">
@@ -227,8 +215,8 @@ function Shell() {
               ))}
             </ul>
           </nav>
-          <div>
-            <p className="mb-3 font-display text-lg font-semibold text-leaf">Get in touch</p>
+          <div className="col-span-2 md:col-span-1">
+            <p className="mb-3 font-display text-lg font-semibold text-sun">Get in touch</p>
             <address className="space-y-2 not-italic">
               <p className="font-semibold text-white">{contact.addressName}</p>
               <p>
@@ -242,19 +230,19 @@ function Shell() {
               </p>
               <p>
                 Call or WhatsApp{' '}
-                <a className="font-semibold whitespace-nowrap text-white hover:text-leaf" href={tel}>
+                <a className="font-semibold whitespace-nowrap text-white hover:text-sun" href={tel}>
                   {contact.phone}
                 </a>
               </p>
               {hasGoogleReviews() && (
                 <p>
-                  <a className="font-semibold text-white hover:text-leaf" href={googleReviewUrl()} target="_blank" rel="noopener">
+                  <a className="font-semibold text-white hover:text-sun" href={googleReviewUrl()} target="_blank" rel="noopener">
                     Review us on Google
                   </a>
                 </p>
               )}
               <p>
-                <a className="break-all text-[0.95rem] text-white hover:text-leaf" href={`mailto:${contact.email}`}>
+                <a className="break-all text-[0.95rem] text-white hover:text-sun" href={`mailto:${contact.email}`}>
                   {contact.email}
                 </a>
               </p>
@@ -263,7 +251,7 @@ function Shell() {
               <ul className="flex flex-wrap gap-3 pt-3">
                 {socials.map((s) => (
                   <li key={s.label}>
-                    <a className="text-white hover:text-leaf" href={s.url} rel="noopener me">
+                    <a className="text-white hover:text-sun" href={s.url} rel="noopener me">
                       {s.label}
                     </a>
                   </li>
@@ -282,7 +270,7 @@ function Shell() {
         </div>
       </footer>
       {/* Room for the phone bar, so it never covers the end of the page. */}
-      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-coal md:hidden" aria-hidden="true" />
+      <div className="h-[calc(4.5rem+env(safe-area-inset-bottom))] bg-pine md:hidden" aria-hidden="true" />
 
       {/* Phones: the two things people come for, always under the thumb. */}
       <nav

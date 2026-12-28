@@ -61,7 +61,7 @@ for (const file of cutFiles) {
   const base = path.parse(file).name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const image = sharp(src, { failOn: 'none' });
   const { width, height } = await image.metadata();
-  const widths = [400, 800].filter((w) => w <= width);
+  const widths = [240, 400, 600, 900].filter((w) => w <= width);
   if (widths.length === 0) widths.push(width);
   const variants = [];
   for (const w of widths) {
@@ -74,6 +74,42 @@ for (const file of cutFiles) {
   }
   cutouts[base] = { width, height, variants };
 }
+// Link previews and search pictures: the product on its own colour (1200 x 630), the product alone
+// on white (1000 x 1000), and the first photo of the home page for pages about no single product.
+// The colours match --color-label-* and --color-stage-* in src/styles.css.
+const site = JSON.parse(await fs.readFile(path.join(root, 'content/site.json'), 'utf8'));
+const COLOR = {
+  'mango-pickle': '#f9bd1e', 'chilli-pickle': '#8cc63f', 'mixed-vegetable-pickle': '#ef8a3c',
+  pickles: '#f9bd1e', spices: '#c9d66a', flour: '#dccdb4', snacks: '#f2c987', seasoning: '#f3a992',
+};
+const baseOf = (file) => path.parse(file ?? '').name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const cutFile = (base) => path.join(cutDir, `${base}.png`);
+const standing = async (base, height, floor, centre) => {
+  const { data, info } = await sharp(cutFile(base)).resize({ height }).png().toBuffer({ resolveWithObject: true });
+  return { input: data, left: Math.round(centre - info.width / 2), top: floor - info.height };
+};
+const jpeg = (img, name) => img.jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(outDir, name));
+for (const p of site.products ?? []) {
+  const base = baseOf(p.image);
+  if (!cutouts[base] || !manifest[p.image]) continue;
+  const square = `${base}-square.jpg`;
+  wanted.add(square);
+  manifest[p.image].square = `/media/${square}`;
+  const white = sharp({ create: { width: 1000, height: 1000, channels: 3, background: '#ffffff' } });
+  await jpeg(white.composite([await standing(base, 880, 940, 500)]), square);
+  await jpeg(sharp({ create: { width: 1200, height: 630, channels: 3, background: COLOR[p.slug] ?? COLOR[p.category] ?? '#f1f5ec' } }).composite([await standing(base, 540, 585, 600)]), `${base}-share.jpg`);
+}
+const heroFile = site.home?.hero?.image;
+if (manifest[heroFile]) {
+  // The right-hand part of the photo, where the jar and the plate are.
+  const { width, height } = manifest[heroFile];
+  const w = Math.min(width, Math.round(width * 0.68));
+  const h = Math.min(height, Math.round((w * 630) / 1200));
+  wanted.add('range-share.jpg');
+  await jpeg(sharp(path.join(srcDir, heroFile)).extract({ left: width - w, top: height - h, width: w, height: h }).resize(1200, 630, { fit: 'cover' }), 'range-share.jpg');
+  manifest.range = { width: 1200, height: 630, variants: [{ w: 1200, src: '/media/range-share.jpg' }], share: '/media/range-share.jpg' };
+}
+
 await fs.writeFile(path.join(path.dirname(manifestFile), 'cutouts.json'), JSON.stringify(cutouts, null, 2) + '\n');
 
 // Remove pictures that are no longer in content/media or content/cutouts.

@@ -1,9 +1,9 @@
 import { Link, useParams } from "react-router";
-import { categoryName, findProduct, products } from "../content";
+import { categoryName, findProduct, mealFor, products } from "../content";
 import { Heading } from "../components/Heading";
-import { ProductShot } from "../components/ProductShot";
-import { stageOf } from "../lib/categories";
-import { PriceSeal, ProductGrid } from "../components/ProductCard";
+import { Picture } from "../components/Picture";
+import { Stage } from "../components/ProductShot";
+import { ProductGrid } from "../components/ProductCard";
 import { NotFound } from "./NotFound";
 import { AddToCart } from "../components/ProductCard";
 import { canBuy, MAX_QTY, useCart } from "../lib/cart";
@@ -20,8 +20,8 @@ function BuyBox({ product }: { product: Product }) {
   const btn =
     "flex size-12 items-center justify-center text-xl font-semibold text-ink hover:bg-mist disabled:opacity-40";
   return (
-    <div className="mt-8 rounded-2xl border border-line p-5 sm:p-6">
-      <p className="font-display text-3xl font-bold">
+    <div className="mt-8 border-t border-line pt-6">
+      <p className="font-display text-4xl font-bold">
         Rs {product.price}
         {product.pack && (
           <span className="ml-2 text-base font-medium text-ink-soft">
@@ -60,10 +60,11 @@ function BuyBox({ product }: { product: Product }) {
             +
           </button>
         </div>
-        <AddToCart product={product} qty={qty} className="flex-1" />
+        <div className="flex w-full gap-3 sm:w-auto sm:flex-1">
+          <AddToCart product={product} qty={qty} className="flex-1 px-3" />
         <button
           type="button"
-          className="btn btn-primary flex-1"
+          className="btn btn-ink flex-1 px-3"
           onClick={() => {
             cart.add(product.slug, qty);
             navigate("/cart/");
@@ -71,6 +72,7 @@ function BuyBox({ product }: { product: Product }) {
         >
           Buy now
         </button>
+        </div>
       </div>
       <p className="mt-3 text-sm text-ink-soft">
         Cash on delivery. We call you to confirm the delivery charge before we
@@ -92,6 +94,10 @@ export function ProductPage() {
   const { slug } = useParams();
   const product = findProduct(slug);
   if (!product) return <NotFound />;
+  const meal = mealFor(product);
+  const plate = product.serveImage
+    ? { image: product.serveImage, alt: product.serveAlt ?? product.name }
+    : meal;
   const related = products.filter(
     (p) => p.category === product.category && p.id !== product.id,
   );
@@ -117,36 +123,32 @@ export function ProductPage() {
             </Link>
           </nav>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-            <div
-              className={`relative flex aspect-square items-center justify-center self-start overflow-hidden rounded-[2.5rem] ${stageOf(product.category)}`}
-            >
-              <ProductShot
+            <div className="relative self-start lg:sticky lg:top-28">
+              <Stage
                 product={product}
-                sizes="(min-width: 1024px) 460px, 80vw"
+                sizes="(min-width: 1024px) 560px, 90vw"
                 eager
-                className="h-[90%] w-[94%]"
-                photoClassName="absolute inset-0 h-full w-full object-cover"
+                className="aspect-square"
               />
-              <PriceSeal price={product.price} large />
             </div>
             <div className="lg:pt-4">
               {product.badge && (
-                <p className="inline-block rounded-full bg-sun px-4 py-1 font-display font-semibold text-coal">
+                <p className="inline-block rounded-lg bg-chilli px-3 pt-1 pb-0.5 font-display font-semibold text-white">
                   {product.badge}
                 </p>
               )}
               <h1 className="mt-4 flex flex-col gap-1">
+                <span className="text-[3rem] text-ink sm:text-7xl">
+                  {product.name}
+                </span>
                 {product.nameNp && (
                   <span
-                    className="text-[clamp(3rem,9vw,5rem)] leading-[1] text-brand"
+                    className="text-2xl leading-normal font-medium tracking-normal text-brand sm:text-3xl"
                     lang="ne"
                   >
                     {product.nameNp}
                   </span>
                 )}
-                <span className="text-[2rem] text-ink sm:text-[2.5rem]">
-                  {product.name}
-                </span>
               </h1>
               {product.pack && (
                 <p className="mt-2 font-semibold text-ink-soft">
@@ -163,7 +165,7 @@ export function ProductPage() {
                     {product.ingredients.map((x) => (
                       <li
                         key={x.text}
-                        className="rounded-full bg-tint px-4 py-1.5"
+                        className="rounded-lg bg-tint px-3 py-1.5"
                       >
                         <span lang="ne" className="font-display font-semibold">
                           {x.np}
@@ -198,7 +200,7 @@ export function ProductPage() {
                   </a>
                 </p>
               )}
-              <p className="mt-6 border-l-4 border-leaf pl-4 text-ink-soft">
+              <p className="mt-6 text-ink-soft">
                 No artificial colours, flavours or preservatives.
               </p>
             </div>
@@ -206,7 +208,38 @@ export function ProductPage() {
         </div>
       </section>
 
-      <section className="border-t border-line py-16 sm:py-20">
+      {(meal || product.serve) && (
+        <section className="bg-pine text-white">
+          <div className={`grid ${plate ? "lg:grid-cols-2" : ""}`}>
+            {plate && (
+              <Picture
+                file={plate.image}
+                alt={plate.alt}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="aspect-[4/3] h-full w-full object-cover"
+              />
+            )}
+            <div className="px-5 py-12 sm:px-8 lg:max-w-[42rem] lg:self-center lg:px-16">
+              <h2 className="text-[2.5rem] text-white sm:text-[3.5rem]">
+                How to eat it
+              </h2>
+              {product.serve && (
+                <p className="mt-4 text-2xl leading-snug">{product.serve}</p>
+              )}
+              {meal && (
+                <p className="mt-4 text-white/85">
+                  <strong className="font-semibold text-sun">
+                    {meal.title}:
+                  </strong>{" "}
+                  {meal.text}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="py-16 sm:py-24">
         <div className="wrap">
           <div className="mb-10">
             <Heading

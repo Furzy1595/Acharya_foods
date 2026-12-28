@@ -19,8 +19,11 @@ const { site, contact, social } = content;
 const BASE = site.url.replace(/\/$/, '');
 const abs = (path: string) => BASE + path;
 const share = (file?: string) => (file && media[file] ? abs(media[file].share) : undefined);
+/** The whole range side by side, for pages about no single product. */
+const rangeShare = () => share('range') ?? share(content.home.hero.image);
 const largest = (file?: string) => {
   const m = file ? media[file] : undefined;
+  if (m?.square) return abs(m.square);
   return m ? abs(m.variants[m.variants.length - 1].src) : undefined;
 };
 const ORG = `${BASE}/#organization`;
@@ -50,7 +53,7 @@ function organization(): object {
     alternateName: 'Acharya Foods Udhog',
     url: `${BASE}/`,
     logo: abs('/logo.png'),
-    image: share(content.home.hero.image),
+    image: rangeShare(),
     description: site.description,
     foundingDate: String(site.established),
     telephone: contact.phone.replace(/\s+/g, '-'),
@@ -127,7 +130,7 @@ function itemList(items: Product[]): object {
 export function seoFor(pathname: string): Seo {
   const path = pathname.endsWith('/') ? pathname : pathname + '/';
   const parts = path.split('/').filter(Boolean);
-  const heroImage = share(content.home.hero.image);
+  const heroImage = rangeShare();
   const base = [organization(), website()];
   const page = (type: string, name: string, extra: object = {}) => ({
     '@type': type,

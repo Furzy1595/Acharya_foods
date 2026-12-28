@@ -35,3 +35,17 @@ nothing is lost.
 
 Edit it in the editor, then **Deploy** → **Manage deployments** → the pencil icon → Version: **New version**
 → **Deploy**. The address stays the same, so the website does not need to change.
+
+## Safety built into the script
+
+Anyone on the internet can post to the web app address, not only the website, so the script:
+
+- stores text that starts like a formula (`=`, `+`, `-`, `@`) as plain text, so nothing typed into a
+  form can run inside the sheet and send its contents elsewhere;
+- cuts every answer to a sensible length and removes web addresses from the name, business and
+  location, which are repeated in the confirmation email;
+- adds up the order total itself instead of trusting the number the browser sent. The prices still
+  come from the browser: compare them with your price list when you confirm the order by phone;
+- refuses more than 30 forms in ten minutes.
+
+`npm test` in `site/` checks the first and third point.

@@ -15,12 +15,25 @@
   `robots.txt` points to it and keeps the shopping cart (`/cart/`, also marked noindex) out.
 - Product offers say In stock and Cash on delivery.
 - Canonical address on every page; the "not found" page is marked not to be indexed.
+- Every product has a clean picture alone on white (`…-square.jpg`) for Google's product results and
+  image search, and its own link preview; other pages show the whole range. `scripts/images.mjs`
+  makes them from `site/content/cutouts/`.
 - Large link previews on Facebook, WhatsApp and X (1200 × 630 picture per page).
 - Fast: pictures in the size the screen needs, the main photo and headline fonts fetched first,
   every page reachable through normal links (no orphan pages).
 
 Wording for search lives in `site/content/site.json`: `site.title`, `site.description`,
 `site.keywords`, and per category `seoName`, `seoTag`, `intro`.
+
+## Cloudflare (in front of the live site)
+
+Checked on 28 December 2026. In the Cloudflare dashboard, for acharyafoods.com.np:
+
+- SSL/TLS → Edge Certificates: switch on **Always Use HTTPS**, then **HTTP Strict Transport Security**.
+- Rules → Transform Rules → Modify Response Header: set `X-Frame-Options` to `DENY` and
+  `X-Content-Type-Options` to `nosniff`. GitHub Pages cannot send these itself.
+- Security → Settings: **JavaScript Detections** can stay off; the site's own security rule blocks its script.
+- Email address obfuscation is switched off by marks in `site/index.html`, so nothing to do.
 
 ## Only the owner can do these — they matter most for ranking
 
