@@ -21,6 +21,11 @@ export interface Product {
   ingredients?: { np: string; text: string }[];
   image?: string;
   description: string;
+  /** One short line on how to eat it, shown on its card and its page. */
+  serve?: string;
+  /** The photo beside that line. Without one, the photo of a dish it belongs to (home.meals) is used. */
+  serveImage?: string;
+  serveAlt?: string;
 }
 
 export interface Category {
@@ -32,6 +37,16 @@ export interface Category {
   seoTag?: string;
   /** One or two sentences shown at the top of the category's page. */
   intro?: string;
+}
+
+/** A dish, its photo, and the products (by slug) that go into it. */
+export interface Meal {
+  title: string;
+  np?: string;
+  text: string;
+  image: string;
+  alt: string;
+  products: string[];
 }
 
 export interface SiteContent {
@@ -85,6 +100,10 @@ export interface SiteContent {
       stampNp?: string[];
       stampText?: string;
     };
+    /** Short promises on the strip under the first picture. */
+    promises?: { np: string; text: string }[];
+    /** Dishes to cook, each with the products it needs. */
+    meals?: { title: string; titleNp?: string; intro?: string; items: Meal[] };
     story: { /** The photo beside the story; without one the hero photo shows. */ image?: string; imageAlt?: string; lead: string; title: string; paragraphs: string[]; steps: { np: string; text: string }[] };
   };
   categories: Category[];
@@ -121,7 +140,7 @@ function polish<T>(value: T): T {
   }
   if (Array.isArray(value)) return value.map(polish) as T;
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'slug' || k === 'image' || k === 'baseUrl' || k === 'url' || k === 'email' ? v : polish(v)])) as T;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'slug' || k === 'image' || k === 'serveImage' || k === 'baseUrl' || k === 'url' || k === 'email' ? v : polish(v)])) as T;
   }
   return value;
 }
@@ -153,6 +172,11 @@ export function categoryName(slug: string): string {
 
 export function findProduct(slug: string | undefined): Product | undefined {
   return products.find((p) => p.slug === slug);
+}
+
+/** The dish a product is shown with, if there is one. */
+export function mealFor(product: Product): Meal | undefined {
+  return content.home.meals?.items.find((m) => m.products.includes(product.slug));
 }
 
 /** 2006 -> २००६ */

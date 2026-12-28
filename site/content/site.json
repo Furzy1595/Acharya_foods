@@ -50,10 +50,10 @@
       "eyebrowNp": "चितवनको भान्साबाट, २००६ देखि",
       "bigNp": "अचार",
       "restNp": "मसला र पिठो",
-      "title": "Pickles, spices & flours — made the old way.",
-      "body": "We grind spices by hand and make every jar in small batches. No shortcuts, no factories — just good food made with patience.",
-      "image": "pickle-banner.jpg",
-      "imageAlt": "Acharya's Classic Pickles — Mixed, Green Chilli, and Mango varieties arranged with fresh ingredients on a wooden table",
+      "title": "A spoon of achar makes the meal.",
+      "body": "Nepali pickles, spices and stone-ground flours, made in small batches in our Chitwan kitchen since 2006.",
+      "image": "hero-dal-bhat.jpg",
+      "imageAlt": "Acharya's mango pickle beside a brass plate of dal bhat with rice, lentils, greens, potato tarkari and a spoon of achar",
       "photoCaptionNp": "घरको स्वाद, हरेक बट्टामा",
       "stampNp": [
         "हातले",
@@ -61,9 +61,65 @@
       ],
       "stampText": "HANDMADE IN CHITWAN"
     },
+    "promises": [
+      { "np": "सानो परिमाणमा", "text": "Small batches" },
+      { "np": "हातले पिसेको", "text": "Spices ground by hand" },
+      { "np": "कृत्रिम रङ छैन", "text": "No artificial colours or preservatives" },
+      { "np": "घरमै भुक्तानी", "text": "Cash on delivery" }
+    ],
+    "meals": {
+      "title": "What are you cooking today?",
+      "titleNp": "आज के पकाउने?",
+      "intro": "Four plates every Nepali kitchen knows, and what we make for each one.",
+      "items": [
+        {
+          "title": "Dhido with achar",
+          "np": "ढिँडो र अचार",
+          "text": "Buckwheat or millet flour stirred into hot water until it is thick and smooth.",
+          "image": "meal-dhido.jpg",
+          "alt": "Dhido on a brass plate with greens, soup and red achar",
+          "products": [
+            "buckwheat-flour",
+            "millet-flour"
+          ]
+        },
+        {
+          "title": "Chatpate",
+          "np": "चटपटे",
+          "text": "Puffed rice, chickpeas, onion, lemon and a good shake of chatpat masala.",
+          "image": "meal-chatpate.jpg",
+          "alt": "A bowl of chatpate with puffed rice, chickpeas, onion, tomato and coriander",
+          "products": [
+            "chatpat-masala"
+          ]
+        },
+        {
+          "title": "Momo",
+          "np": "मःम",
+          "text": "A pinch of seasoning in the filling, and something hot on the side.",
+          "image": "meal-momo.jpg",
+          "alt": "A steel plate of steamed momo around a bowl of tomato achar",
+          "products": [
+            "ajina-moto",
+            "chilli-pickle"
+          ]
+        },
+        {
+          "title": "Tea-time makai bhatmas",
+          "np": "मकै भटमास",
+          "text": "Roasted corn and soybeans, a cup of milk tea, and nowhere to be.",
+          "image": "meal-snack.jpg",
+          "alt": "Brass bowls of roasted corn and roasted soybeans with two cups of milk tea",
+          "products": [
+            "roasted-corn",
+            "roasted-batmas"
+          ]
+        }
+      ]
+    },
     "story": {
-      "image": "mixed-vegetable-pickle.jpg",
-      "imageAlt": "A jar of Acharya's mixed pickle on a kitchen table with green mangoes, lemon, ginger, carrots and chillies",
+      "image": "story-ingredients.jpg",
+      "imageAlt": "A grinding stone with crushed red chilli and spices, surrounded by raw mangoes, green chillies, garlic, turmeric and mustard oil",
       "lead": "Acharya Foods begins in a small kitchen in Chitwan, making pickles, spices and flours the traditional Nepali way.",
       "title": "Real ingredients. Honest recipes. Made in Chitwan.",
       "paragraphs": [
@@ -131,7 +187,10 @@
         { "np": "तोरीको तेल", "text": "Mustard oil" },
         { "np": "टिमुर", "text": "Timur" },
         { "np": "मसला", "text": "Family spices" }
-      ]
+      ],
+      "serve": "With dal bhat, roti or plain rice.",
+      "serveImage": "meal-dal-bhat.jpg",
+      "serveAlt": "Dal bhat on a brass plate: rice, lentils, greens, potato and cauliflower, and a spoon of achar"
     },
     {
       "id": 2,
@@ -141,7 +200,8 @@
       "category": "pickles",
       "price": 220,
       "image": "chilli-pickle.jpg",
-      "description": "For those who like it hot. Fresh green chillies, garlic, mustard seeds, and local spices ground together. Not for the faint-hearted."
+      "description": "For those who like it hot. Fresh green chillies, garlic, mustard seeds, and local spices ground together. Not for the faint-hearted.",
+      "serve": "With momo, dal bhat or anything that needs heat."
     },
     {
       "id": 3,
@@ -151,7 +211,10 @@
       "category": "pickles",
       "price": 240,
       "image": "mixed-vegetable-pickle.jpg",
-      "description": "A bit of everything — seasonal vegetables pickled in mustard oil with our family spice blend. Different every batch, always good."
+      "description": "A bit of everything — seasonal vegetables pickled in mustard oil with our family spice blend. Different every batch, always good.",
+      "serve": "With dal bhat, roti or a plate of beaten rice.",
+      "serveImage": "meal-dal-bhat.jpg",
+      "serveAlt": "Dal bhat on a brass plate: rice, lentils, greens, potato and cauliflower, and a spoon of achar"
     },
     {
       "id": 4,
@@ -161,7 +224,8 @@
       "category": "flour",
       "price": 180,
       "image": "buckwheat-flour.jpg",
-      "description": "Stone-ground from locally grown buckwheat. Perfect for dhido, roti, or anything that needs proper flour with real nutrition."
+      "description": "Stone-ground from locally grown buckwheat. Perfect for dhido, roti, or anything that needs proper flour with real nutrition.",
+      "serve": "For dhido, roti and pancakes."
     },
     {
       "id": 5,
@@ -171,7 +235,8 @@
       "category": "snacks",
       "price": 120,
       "image": "roasted-corn.jpg",
-      "description": "Crunchy roasted corn with a touch of salt and spice. The snack our grandparents grew up on — simple, honest, and addictive."
+      "description": "Crunchy roasted corn with a touch of salt and spice. The snack our grandparents grew up on — simple, honest, and addictive.",
+      "serve": "With tea, straight from the packet."
     },
     {
       "id": 6,
@@ -181,7 +246,8 @@
       "category": "snacks",
       "price": 150,
       "image": "roasted-batmas.jpg",
-      "description": "High-protein roasted soybeans seasoned the Nepali way. Great with tea, great with beer, great on their own."
+      "description": "High-protein roasted soybeans seasoned the Nepali way. Great with tea, great with beer, great on their own.",
+      "serve": "With tea or beer, or tossed with onion and lemon."
     },
     {
       "id": 7,
@@ -191,7 +257,8 @@
       "category": "flour",
       "price": 140,
       "image": "millet-flour.jpg",
-      "description": "Finger millet flour, rich in calcium and iron. The base for traditional dhido — our comfort food, ground fresh."
+      "description": "Finger millet flour, rich in calcium and iron. The base for traditional dhido — our comfort food, ground fresh.",
+      "serve": "For dhido and roti."
     },
     {
       "id": 8,
@@ -201,7 +268,8 @@
       "category": "seasoning",
       "price": 90,
       "image": "ajina-moto.jpg",
-      "description": "The umami boost every Nepali kitchen needs. A pinch transforms chowmein, momo, fried rice, and practically anything savoury."
+      "description": "The umami boost every Nepali kitchen needs. A pinch transforms chowmein, momo, fried rice, and practically anything savoury.",
+      "serve": "A pinch in chowmein, momo and fried rice."
     },
     {
       "id": 9,
@@ -211,26 +279,54 @@
       "category": "spices",
       "price": 100,
       "image": "chatpat-masala.jpg",
-      "description": "Our tangy-spicy seasoning blend. Toss it on fruit, mix it into chatpate, sprinkle it on anything that needs a kick."
+      "description": "Our tangy-spicy seasoning blend. Toss it on fruit, mix it into chatpate, sprinkle it on anything that needs a kick.",
+      "serve": "On fruit, in chatpate, over anything that needs a kick."
     }
   ],
   "dealership": {
     "title": "Sell Acharya Foods in your store",
     "intro": "We're looking for shop owners and distributors across Nepal who want to stock authentic, family-made products their customers will love. Here's what you get:",
     "benefits": [
-      { "title": "Fair dealer margins", "text": "we want this to work for both of us" },
-      { "title": "Reliable supply", "text": "consistent delivery across Nepal, Terai to hills" },
-      { "title": "Marketing support", "text": "we'll help you sell with materials and training" },
-      { "title": "Direct line to us", "text": "no call centres, you talk to the family" }
+      {
+        "title": "Fair dealer margins",
+        "text": "we want this to work for both of us"
+      },
+      {
+        "title": "Reliable supply",
+        "text": "consistent delivery across Nepal, Terai to hills"
+      },
+      {
+        "title": "Marketing support",
+        "text": "we'll help you sell with materials and training"
+      },
+      {
+        "title": "Direct line to us",
+        "text": "no call centres, you talk to the family"
+      }
     ],
     "formTitle": "Apply for dealership",
     "formIntro": "Tell us about your business. We'll reach out within 48 hours.",
     "businessTypes": [
-      { "value": "retail", "label": "Retail Store" },
-      { "value": "wholesale", "label": "Wholesale Distributor" },
-      { "value": "supermarket", "label": "Supermarket" },
-      { "value": "kirana", "label": "Kirana / General Store" },
-      { "value": "other", "label": "Other" }
+      {
+        "value": "retail",
+        "label": "Retail Store"
+      },
+      {
+        "value": "wholesale",
+        "label": "Wholesale Distributor"
+      },
+      {
+        "value": "supermarket",
+        "label": "Supermarket"
+      },
+      {
+        "value": "kirana",
+        "label": "Kirana / General Store"
+      },
+      {
+        "value": "other",
+        "label": "Other"
+      }
     ]
   },
   "support": {

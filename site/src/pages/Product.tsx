@@ -1,8 +1,9 @@
 import { Link, useParams } from "react-router";
-import { categoryName, findProduct, products } from "../content";
+import { categoryName, findProduct, mealFor, products } from "../content";
 import { Heading } from "../components/Heading";
+import { Picture } from "../components/Picture";
 import { Stage } from "../components/ProductShot";
-import { PriceTag, ProductGrid } from "../components/ProductCard";
+import { ProductGrid } from "../components/ProductCard";
 import { NotFound } from "./NotFound";
 import { AddToCart } from "../components/ProductCard";
 import { canBuy, MAX_QTY, useCart } from "../lib/cart";
@@ -20,7 +21,7 @@ function BuyBox({ product }: { product: Product }) {
     "flex size-12 items-center justify-center text-xl font-semibold text-ink hover:bg-mist disabled:opacity-40";
   return (
     <div className="mt-8 border-t border-line pt-6">
-      <p className="font-display text-3xl font-bold">
+      <p className="font-display text-4xl font-bold">
         Rs {product.price}
         {product.pack && (
           <span className="ml-2 text-base font-medium text-ink-soft">
@@ -30,7 +31,7 @@ function BuyBox({ product }: { product: Product }) {
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <div
-          className="flex items-center overflow-hidden rounded-full border-[1.5px] border-ink"
+          className="flex items-center overflow-hidden rounded-xl border-[1.5px] border-ink"
           role="group"
           aria-label="How many"
         >
@@ -63,7 +64,7 @@ function BuyBox({ product }: { product: Product }) {
           <AddToCart product={product} qty={qty} className="flex-1 px-3" />
         <button
           type="button"
-          className="btn btn-primary flex-1 px-3"
+          className="btn btn-ink flex-1 px-3"
           onClick={() => {
             cart.add(product.slug, qty);
             navigate("/cart/");
@@ -93,6 +94,10 @@ export function ProductPage() {
   const { slug } = useParams();
   const product = findProduct(slug);
   if (!product) return <NotFound />;
+  const meal = mealFor(product);
+  const plate = product.serveImage
+    ? { image: product.serveImage, alt: product.serveAlt ?? product.name }
+    : meal;
   const related = products.filter(
     (p) => p.category === product.category && p.id !== product.id,
   );
@@ -125,17 +130,15 @@ export function ProductPage() {
                 eager
                 className="aspect-square"
               />
-              <span className="shelf-edge" aria-hidden="true" />
-              <PriceTag product={product} large />
             </div>
             <div className="lg:pt-4">
               {product.badge && (
-                <p className="inline-block rounded-full bg-sun px-4 py-1 font-display font-medium text-coal">
+                <p className="inline-block rounded-lg bg-chilli px-3 pt-1 pb-0.5 font-display font-semibold text-white">
                   {product.badge}
                 </p>
               )}
               <h1 className="mt-4 flex flex-col gap-1">
-                <span className="text-[2.25rem] text-ink sm:text-6xl">
+                <span className="text-[3rem] text-ink sm:text-7xl">
                   {product.name}
                 </span>
                 {product.nameNp && (
@@ -162,7 +165,7 @@ export function ProductPage() {
                     {product.ingredients.map((x) => (
                       <li
                         key={x.text}
-                        className="rounded-full bg-tint px-4 py-1.5"
+                        className="rounded-lg bg-tint px-3 py-1.5"
                       >
                         <span lang="ne" className="font-display font-semibold">
                           {x.np}
@@ -205,7 +208,38 @@ export function ProductPage() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-20">
+      {(meal || product.serve) && (
+        <section className="bg-pine text-white">
+          <div className={`grid ${plate ? "lg:grid-cols-2" : ""}`}>
+            {plate && (
+              <Picture
+                file={plate.image}
+                alt={plate.alt}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="aspect-[4/3] h-full w-full object-cover"
+              />
+            )}
+            <div className="px-5 py-12 sm:px-8 lg:max-w-[42rem] lg:self-center lg:px-16">
+              <h2 className="text-[2.5rem] text-white sm:text-[3.5rem]">
+                How to eat it
+              </h2>
+              {product.serve && (
+                <p className="mt-4 text-2xl leading-snug">{product.serve}</p>
+              )}
+              {meal && (
+                <p className="mt-4 text-white/85">
+                  <strong className="font-semibold text-sun">
+                    {meal.title}:
+                  </strong>{" "}
+                  {meal.text}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="py-16 sm:py-24">
         <div className="wrap">
           <div className="mb-10">
             <Heading

@@ -185,7 +185,7 @@ export function CartPage() {
             <span className="mt-10 inline-flex size-16 items-center justify-center rounded-full bg-leaf text-white">
               <CheckIcon />
             </span>
-            <h1 className="mt-5 text-[2rem] sm:text-[2.75rem]">
+            <h1 className="mt-5 text-[2.5rem] sm:text-[3.5rem]">
               {status.via === "sent"
                 ? "Thank you, your order is in"
                 : "Almost done: send us your order"}
@@ -264,7 +264,7 @@ export function CartPage() {
     <section className="py-12 sm:py-16">
       <div className="wrap">
         <Steps at={cart.lines.length ? 2 : 1} />
-        <h1 className="mt-8 text-[2rem] sm:text-[2.75rem]">Your cart</h1>
+        <h1 className="mt-8 text-[2.5rem] sm:text-[3.5rem]">Your cart</h1>
 
         {!cart.ready ? (
           <p className="mt-6 text-lg text-ink-soft">Opening your cart…</p>
@@ -352,7 +352,7 @@ export function CartPage() {
               ref={formRef}
               onSubmit={placeOrder}
               noValidate
-              className="self-start rounded-3xl bg-tint p-6 sm:p-8"
+              className="self-start rounded-2xl bg-tint p-6 sm:p-8"
               aria-labelledby="checkout-title"
             >
               <h2 id="checkout-title" className="text-3xl">
@@ -544,7 +544,7 @@ function Quantity({
   const btn =
     "flex size-11 items-center justify-center text-xl font-semibold text-ink hover:bg-mist disabled:opacity-40";
   return (
-    <div className="flex items-center overflow-hidden rounded-full border-[1.5px] border-ink">
+    <div className="flex items-center overflow-hidden rounded-xl border-[1.5px] border-ink">
       <button
         type="button"
         className={btn}
@@ -632,7 +632,6 @@ function EmptyCart() {
                 className="group block"
               >
                 <Stage product={p} sizes="300px" className="aspect-square" />
-                <span className="shelf-edge" aria-hidden="true" />
               </Link>
               <p className="font-display text-lg font-semibold">
                 {p.name}, Rs {p.price}

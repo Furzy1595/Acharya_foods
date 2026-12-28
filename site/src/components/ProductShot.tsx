@@ -39,19 +39,19 @@ export function hasCutout(product: Product) {
   return Boolean(cutoutFor(product.image));
 }
 
-/** The product standing on the floor of its stage, in the colour of its kind. A photo fills the stage instead. */
+/** The product standing on its own colour. A photo fills the stage instead. */
 export function Stage({ product, sizes, eager, decorative, className = '' }: Props) {
   const cut = cutoutFor(product.image);
   const slim = cut && cut.width / cut.height < 0.7; // a jar casts a narrower shadow than a packet
   return (
-    <span className={`stage relative block overflow-hidden ${stageOf(product.category)} ${className}`}>
-      {cut && <span className={`floor-shadow ${slim ? 'w-[50%]' : 'w-[78%]'}`} aria-hidden="true" />}
+    <span className={`stage relative block overflow-hidden rounded-2xl ${stageOf(product)} ${className}`}>
+      {cut && <span className={`floor-shadow bottom-[7%] ${slim ? 'w-[36%]' : 'w-[62%]'}`} aria-hidden="true" />}
       <ProductShot
         product={product}
         sizes={sizes}
         eager={eager}
         decorative={decorative}
-        className={cut ? 'stage-product absolute inset-x-[7%] bottom-0 h-[86%] w-[86%] object-contain object-bottom' : 'absolute inset-0 h-full w-full object-cover'}
+        className={cut ? 'stage-product absolute inset-x-[8%] bottom-[7%] h-[82%] w-[84%] object-contain object-bottom' : 'absolute inset-0 h-full w-full object-cover'}
       />
     </span>
   );

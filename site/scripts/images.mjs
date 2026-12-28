@@ -74,22 +74,20 @@ for (const file of cutFiles) {
   }
   cutouts[base] = { width, height, variants };
 }
-// Link previews and search pictures made from the cut-outs: the product standing on its shelf
-// (1200 x 630), the product alone on white (1000 x 1000), and the range side by side.
+// Link previews and search pictures: the product on its own colour (1200 x 630), the product alone
+// on white (1000 x 1000), and the first photo of the home page for pages about no single product.
+// The colours match --color-label-* and --color-stage-* in src/styles.css.
 const site = JSON.parse(await fs.readFile(path.join(root, 'content/site.json'), 'utf8'));
-const STAGE = { pickles: '#d3ecc6', spices: '#ffe08f', flour: '#efe2c8', snacks: '#fbd9a5', seasoning: '#ffd3c2' };
-const SUN = '#ffc928';
-const GREEN = '#0f7d0d';
+const COLOR = {
+  'mango-pickle': '#f9bd1e', 'chilli-pickle': '#8cc63f', 'mixed-vegetable-pickle': '#ef8a3c',
+  pickles: '#f9bd1e', spices: '#c9d66a', flour: '#dccdb4', snacks: '#f2c987', seasoning: '#f3a992',
+};
 const baseOf = (file) => path.parse(file ?? '').name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const cutFile = (base) => path.join(cutDir, `${base}.png`);
 const standing = async (base, height, floor, centre) => {
   const { data, info } = await sharp(cutFile(base)).resize({ height }).png().toBuffer({ resolveWithObject: true });
   return { input: data, left: Math.round(centre - info.width / 2), top: floor - info.height };
 };
-const shelf = (color, width, height, floor) =>
-  sharp({ create: { width, height, channels: 3, background: color } }).composite([
-    { input: { create: { width, height: height - floor, channels: 3, background: SUN } }, left: 0, top: floor },
-  ]).png().toBuffer();
 const jpeg = (img, name) => img.jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(outDir, name));
 for (const p of site.products ?? []) {
   const base = baseOf(p.image);
@@ -99,17 +97,16 @@ for (const p of site.products ?? []) {
   manifest[p.image].square = `/media/${square}`;
   const white = sharp({ create: { width: 1000, height: 1000, channels: 3, background: '#ffffff' } });
   await jpeg(white.composite([await standing(base, 880, 940, 500)]), square);
-  await jpeg(sharp(await shelf(STAGE[p.category] ?? '#e7f4e1', 1200, 630, 590)).composite([await standing(base, 530, 592, 600)]), `${base}-share.jpg`);
+  await jpeg(sharp({ create: { width: 1200, height: 630, channels: 3, background: COLOR[p.slug] ?? COLOR[p.category] ?? '#f1f5ec' } }).composite([await standing(base, 540, 585, 600)]), `${base}-share.jpg`);
 }
-const row = [...(site.products ?? [])].map((p) => ({ base: baseOf(p.image), pickle: p.category === 'pickles' })).filter((p) => cutouts[p.base]);
-const jars = row.filter((p) => p.pickle).slice(0, 3);
-const packs = row.filter((p) => !p.pickle).slice(0, 2);
-if (jars.length === 3 && packs.length === 2) {
-  const at = [[packs[0], 440, 190], [packs[1], 440, 1010], [jars[1], 470, 400], [jars[2], 470, 800], [jars[0], 530, 600]];
-  const layers = [];
-  for (const [p, h, x] of at) layers.push(await standing(p.base, h, 592, x));
+const heroFile = site.home?.hero?.image;
+if (manifest[heroFile]) {
+  // The right-hand part of the photo, where the jar and the plate are.
+  const { width, height } = manifest[heroFile];
+  const w = Math.min(width, Math.round(width * 0.68));
+  const h = Math.min(height, Math.round((w * 630) / 1200));
   wanted.add('range-share.jpg');
-  await jpeg(sharp(await shelf(GREEN, 1200, 630, 590)).composite(layers), 'range-share.jpg');
+  await jpeg(sharp(path.join(srcDir, heroFile)).extract({ left: width - w, top: height - h, width: w, height: h }).resize(1200, 630, { fit: 'cover' }), 'range-share.jpg');
   manifest.range = { width: 1200, height: 630, variants: [{ w: 1200, src: '/media/range-share.jpg' }], share: '/media/range-share.jpg' };
 }
 

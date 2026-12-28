@@ -1,41 +1,50 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { categories, content, digits, products, type Product } from '../content';
+import { categories, content, digits, findProduct, products, type Product } from '../content';
 import { Heading } from '../components/Heading';
 import { Picture } from '../components/Picture';
 import { AddToCart, ProductGrid } from '../components/ProductCard';
-import { hasCutout, ProductShot } from '../components/ProductShot';
+import { hasCutout, ProductShot, Stage } from '../components/ProductShot';
 import { canBuy } from '../lib/cart';
 import { googleMapEmbedUrl, googleMapsUrl, googleReviewUrl, hasGoogleReviews } from '../lib/reviews';
 
 export function Home() {
-  const { hero } = content.home;
+  const { hero, promises = [], meals } = content.home;
   const { contact, nepali } = content;
   const [category, setCategory] = useState('all');
   const shown = category === 'all' ? products : products.filter((p) => p.category === category);
-  const best = products.find((p) => p.badge && p.image);
 
   return (
     <>
-      {/* Hero: the word for pickle on the wall, the jars on the shelf in front of it. */}
-      <section className="overflow-hidden bg-brand text-white">
-        <div className="wrap grid gap-x-10 lg:min-h-[min(40rem,calc(100svh-11rem))] lg:grid-cols-[1fr_1.1fr]">
-          <div className="self-center pt-10 pb-8 sm:pt-14 lg:py-16">
-            <h1 className="text-[clamp(2.25rem,4.4vw,3.9rem)] text-white">{hero.title}</h1>
-            <p className="mt-5 max-w-[32rem] text-lg text-white sm:text-xl">{hero.body}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/products/" className="btn btn-sun">
-                See our products
-              </Link>
-              <Link to="/dealership/" className="btn btn-ghost-light max-md:hidden">
-                Become a dealer
-              </Link>
-            </div>
+      {/* The meal, with our jar on the table. On a computer the words sit on the kitchen wall in the photo. */}
+      <section className="relative overflow-hidden bg-pine text-white">
+        <div className="wrap relative z-10 pt-10 pb-8 sm:pt-14 lg:flex lg:min-h-[min(46rem,calc(100svh-5rem))] lg:flex-col lg:justify-start lg:pt-[clamp(3rem,8vh,6rem)]">
+          <h1 className="max-w-[11ch] text-[clamp(3.25rem,7vw,6.5rem)] leading-[0.92] text-white">{hero.title}</h1>
+          <p className="mt-5 max-w-[27rem] text-xl leading-snug text-pretty lg:max-w-[min(27rem,35vw)] text-white">{hero.body}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to="/products/" className="btn btn-sun">
+              Shop our products
+            </Link>
+            <Link to="/dealership/" className="btn btn-ghost-light max-md:hidden lg:max-xl:hidden">
+              Become a dealer
+            </Link>
           </div>
-          <HeroShelf word={hero.bigNp} />
         </div>
+        <Picture file={hero.image} alt={hero.imageAlt} sizes="(min-width: 1310px) 1308px, (min-width: 1024px) 100vw, 170vw" eager className="hero-photo" />
       </section>
-      <OrderShelf />
+
+      {promises.length > 0 && (
+        <ul className="grid grid-cols-2 bg-sun text-ink lg:grid-cols-4">
+          {promises.map((p) => (
+            <li key={p.text} className="border-ink/15 px-5 py-4 text-center max-lg:odd:border-r max-lg:[&:nth-child(-n+2)]:border-b lg:border-r lg:py-6 lg:last:border-r-0">
+              <span className="block font-display text-xl leading-snug font-bold sm:text-2xl" lang="ne">
+                {p.np}
+              </span>
+              <span className="block leading-snug">{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* The shop: every product, straight away, with a filter. */}
       <section className="py-16 sm:py-24" id="products">
@@ -57,7 +66,7 @@ export function Home() {
         </div>
       </section>
 
-      {best && <BestSeller product={best} />}
+      {meals && meals.items.length > 0 && <Meals />}
       <Story />
       <DealerBand />
       {hasGoogleReviews() && <Reviews />}
@@ -83,185 +92,132 @@ export function Home() {
   );
 }
 
-/** Three jars on the shelf, the best-seller in the middle, the Nepali word behind them. They rise into place once. */
-function HeroShelf({ word }: { word: string }) {
-  const jars = products.filter((p) => p.category === 'pickles' && hasCutout(p));
-  const centre = jars.find((p) => p.badge) ?? jars[0];
-  const [left, right] = jars.filter((p) => p !== centre);
-  const row = [left, centre, right].filter((p): p is Product => Boolean(p));
+/** Dishes to cook, each with the packet or jar it needs, ready to add. */
+function Meals() {
+  const { meals } = content.home;
+  if (!meals) return null;
   return (
-    <div className="relative flex h-[19rem] items-end justify-center sm:h-[26rem] lg:h-auto">
-      <span
-        className="absolute top-0 left-1/2 -translate-x-1/2 font-display text-[clamp(7rem,38vw,15rem)] leading-[1.25] font-extrabold whitespace-nowrap text-leaf lg:top-[2%] lg:text-[clamp(13rem,18.5vw,17.5rem)] lg:left-[54%] before:content-[attr(data-word)]"
-        lang="ne"
-        data-word={word}
-        aria-hidden="true"
-      />
-      {row.map((p, i) => {
-        const middle = p === centre;
-        return (
-          <div
-            key={p.id}
-            className={`rise relative ${middle ? 'z-10 h-[78%] lg:h-[27rem]' : 'h-[68%] lg:h-[23.5rem]'} ${middle ? '-mx-3 sm:-mx-4' : ''}`}
-            style={{ animationDelay: `${i * 110}ms` }}
-          >
-            <span className="floor-shadow w-full" aria-hidden="true" />
-            <ProductShot product={p} sizes="(min-width: 1024px) 230px, 130px" eager className="relative h-full w-auto max-w-none" />
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** The shelf the jars stand on: its edge carries the three ways to order, like shop labels. */
-function OrderShelf() {
-  const { contact } = content;
-  const cell = 'block h-full py-4 text-coal no-underline hover:text-coal hover:underline sm:px-6 sm:py-5';
-  const label = (title: string, text: string) => (
-    <>
-      <span className="block font-display text-lg font-semibold">{title}</span>
-      <span className="block">{text}</span>
-    </>
-  );
-  return (
-    <div className="relative z-10 bg-sun">
-      <ul className="wrap grid divide-y divide-coal/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:[&>li:first-child>a]:pl-0">
-        <li>
-          <Link to="/products/" className={cell}>
-            {label('Order online', 'Cash on delivery')}
-          </Link>
-        </li>
-        <li>
-          <a href={`tel:${digits(contact.phone)}`} className={cell}>
-            {label('Order by phone', contact.phone)}
-          </a>
-        </li>
-        <li>
-          <Link to="/dealership/" className={cell}>
-            {label('For shops and dealers', 'Wholesale prices')}
-          </Link>
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-/** The best-seller up close: its photo to the edge of the screen, and what goes into the jar. */
-function BestSeller({ product }: { product: Product }) {
-  return (
-    <section className="grid bg-stage-spices lg:grid-cols-2" aria-labelledby="best-title">
-      <Picture
-        file={product.image}
-        alt={`${product.name} with its ingredients on a wooden table`}
-        sizes="(min-width: 1024px) 50vw, 100vw"
-        className="aspect-[4/3] h-full w-full object-cover lg:aspect-auto lg:min-h-[36rem]"
-      />
-      <div className="px-5 py-12 sm:px-8 sm:py-16 lg:max-w-[40rem] lg:self-center lg:px-16">
-        <h2 id="best-title" className="text-[2rem] sm:text-[2.75rem]">
-          {product.name}, {product.badge?.charAt(0).toLowerCase()}
-          {product.badge?.slice(1)}
-        </h2>
-        {product.nameNp && (
-          <p className="mt-2 font-display text-xl font-medium sm:text-2xl" lang="ne">
-            {product.nameNp}
-          </p>
-        )}
-        <p className="mt-5 text-lg sm:text-xl">{product.description}</p>
-        {product.ingredients && product.ingredients.length > 0 && (
-          <ul className="mt-8 grid grid-cols-2 gap-x-6 border-t border-coal/25">
-            {product.ingredients.map((x) => (
-              <li key={x.text} className="border-b border-coal/25 py-3">
-                <span className="block font-display text-lg font-semibold" lang="ne">
-                  {x.np}
-                </span>
-                {x.text}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          {canBuy(product) && <AddToCart product={product} label={`Add to cart, Rs ${product.price}`} />}
-          <Link to={`/products/${product.slug}/`} className="font-semibold text-ink">
-            More about it
-          </Link>
+    <section className="bg-mist py-16 sm:py-24" id="meals">
+      <div className="wrap">
+        <div className="mb-10">
+          <Heading np={meals.titleNp}>{meals.title}</Heading>
+          {meals.intro && <p className="lead mt-4">{meals.intro}</p>}
         </div>
+        <ul className="grid gap-x-8 gap-y-14 md:grid-cols-2">
+          {meals.items.map((m) => (
+            <li key={m.title}>
+              <Picture file={m.image} alt={m.alt} sizes="(min-width: 1312px) 624px, (min-width: 768px) 48vw, 100vw" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+              <h3 className="mt-5 flex flex-wrap items-baseline gap-x-3 text-[1.75rem] sm:text-[2.25rem]">
+                {m.title}
+                {m.np && (
+                  <span className="text-xl leading-normal font-medium tracking-normal text-brand sm:text-2xl" lang="ne">
+                    {m.np}
+                  </span>
+                )}
+              </h3>
+              <p className="mt-1 max-w-[34rem] text-ink-soft">{m.text}</p>
+              <ul className="mt-4 divide-y divide-line border-y border-line">
+                {m.products.map((slug) => {
+                  const p = findProduct(slug);
+                  return p && <MealProduct key={slug} product={p} />;
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-/** Our story: the kitchen table, the words, and how a jar is made in three steps. */
+function MealProduct({ product }: { product: Product }) {
+  return (
+    <li className="flex items-center gap-4 py-3">
+      <Stage product={product} sizes="64px" decorative className="size-16 shrink-0" />
+      <span className="min-w-0 flex-1 leading-tight">
+        <Link to={`/products/${product.slug}/`} className="block font-display text-lg font-semibold text-ink no-underline hover:underline sm:text-xl">
+          {product.name}
+        </Link>
+        {canBuy(product) && <span className="text-ink-soft">Rs {product.price}</span>}
+      </span>
+      {canBuy(product) && <AddToCart product={product} label="Add" className="min-h-11 px-5" />}
+    </li>
+  );
+}
+
+/** Our story: the grinding stone, the words, and how a jar is made in three steps. */
 function Story() {
   const { hero, story } = content.home;
   return (
-    <section className="py-16 sm:py-24" id="story">
-      <div className="wrap">
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-          <Picture
-            file={story.image ?? hero.image}
-            alt={story.imageAlt ?? hero.imageAlt}
-            sizes="(min-width: 1024px) 560px, 100vw"
-            className="aspect-[4/3] w-full object-cover lg:aspect-square"
-          />
-          <div>
-            <Heading np={content.nepali?.story}>{story.title}</Heading>
-            <p className="mt-6 text-xl leading-relaxed text-ink">{story.lead}</p>
-            <div className="mt-4 max-w-[38rem] space-y-4 text-lg text-ink-soft">
-              {story.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </div>
-        </div>
-        {story.steps.length > 0 && (
-          <ol className="mt-14 grid gap-8 border-t-2 border-ink pt-8 sm:grid-cols-3 sm:gap-10">
-            {story.steps.map((step) => (
-              <li key={step.text}>
-                <span className="block font-display text-2xl leading-normal font-semibold text-brand sm:text-[1.75rem]" lang="ne">
-                  {step.np}
-                </span>
-                <span className="block text-lg text-ink">{step.text}</span>
-              </li>
+    <section className="bg-pine text-white" id="story">
+      <div className="grid lg:grid-cols-2">
+        <Picture
+          file={story.image ?? hero.image}
+          alt={story.imageAlt ?? hero.imageAlt}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="aspect-[4/3] h-full w-full object-cover lg:aspect-auto lg:min-h-[44rem]"
+        />
+        <div className="px-5 py-14 sm:px-8 sm:py-20 lg:max-w-[42rem] lg:self-center lg:px-16">
+          <Heading np={content.nepali?.story} light>
+            {story.title}
+          </Heading>
+          <p className="mt-6 text-xl leading-snug sm:text-2xl">{story.lead}</p>
+          <div className="mt-5 space-y-4 text-white/85">
+            {story.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
             ))}
-          </ol>
-        )}
+          </div>
+          {story.steps.length > 0 && (
+            <ol className="mt-8 divide-y divide-white/20 border-y border-white/20">
+              {story.steps.map((step) => (
+                <li key={step.text} className="grid items-baseline gap-x-6 py-3 sm:grid-cols-[13rem_1fr]">
+                  <span className="font-display text-2xl font-bold text-sun" lang="ne">
+                    {step.np}
+                  </span>
+                  <span>{step.text}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       </div>
     </section>
   );
 }
 
-/** Dealers: our packets on their shelf, and what they get. */
+/** Dealers: the whole range side by side, and what they get. */
 function DealerBand() {
   const { dealership, nepali } = content;
-  const packs = products.filter((p) => p.category !== 'pickles' && hasCutout(p)).slice(0, 4);
+  const range = products.filter((p) => hasCutout(p));
+  const row = [...range.filter((p) => p.category !== 'pickles').slice(0, 2), ...range.filter((p) => p.category === 'pickles'), ...range.filter((p) => p.category !== 'pickles').slice(2, 4)];
   return (
-    <section className="overflow-hidden bg-coal pt-16 pb-16 text-white sm:pt-24 sm:pb-20" id="dealership">
-      <div className="wrap grid gap-12 lg:grid-cols-2 lg:gap-16">
+    <section className="overflow-hidden bg-sun pt-16 text-ink sm:pt-24" id="dealership">
+      <div className="wrap grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div>
-          <Heading np={nepali?.dealership} light>
-            {dealership.title}
-          </Heading>
-          <p className="mt-5 max-w-[34rem] text-lg text-white/85">{dealership.intro.replace(/ Here.s what you get:?$/, '')}</p>
-          <Link to="/dealership/" className="btn btn-sun mt-8">
-            Apply for dealership
-          </Link>
-          <p className="mt-4 text-white/85">We get back to you within 48 hours.</p>
-        </div>
-        {packs.length > 0 && (
-          <div className="self-end" aria-hidden="true">
-            <div className="flex items-end bg-stage-snacks px-3 pt-8 sm:px-6 sm:pt-14">
-              {packs.map((p) => (
-                <ProductShot key={p.id} product={p} sizes="(min-width: 1024px) 200px, 25vw" decorative className="h-auto w-1/4" />
-              ))}
-            </div>
-            <span className="shelf-edge" />
+          <Heading>{dealership.title}</Heading>
+          {nepali?.dealership && (
+            <p className="mt-1 font-display text-2xl font-medium sm:text-[1.75rem]" lang="ne">
+              {nepali.dealership}
+            </p>
+          )}
+          <p className="mt-5 max-w-[34rem] text-xl leading-snug">{dealership.intro.replace(/ Here.s what you get:?$/, '')}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link to="/dealership/" className="btn btn-ink">
+              Apply for dealership
+            </Link>
+            <span>We get back to you within 48 hours.</span>
           </div>
-        )}
+        </div>
+        <Benefits className="lg:self-end" />
       </div>
-      <div className="wrap mt-14">
-        <Benefits light />
-      </div>
+      {row.length > 0 && (
+        <div className="mx-auto mt-14 flex max-w-[76rem] items-end justify-center px-3" aria-hidden="true">
+          {row.map((p) => (
+            <ProductShot key={p.id} product={p} sizes="(min-width: 1024px) 190px, 24vw" decorative className={`h-auto shrink-0 ${p.category === 'pickles' ? 'w-[20%] sm:w-[13%]' : 'w-[25%] sm:w-[15.5%]'}`} />
+          ))}
+        </div>
+      )}
+      <span className="block h-4 bg-pine" aria-hidden="true" />
     </section>
   );
 }
@@ -309,14 +265,14 @@ function Reviews() {
   );
 }
 
-/** What a dealer gets, as a plain list: side by side on the dark band, one under the other beside the form. */
-export function Benefits({ light = false }: { light?: boolean }) {
+/** What a dealer gets, as a plain list. */
+export function Benefits({ className = '' }: { className?: string }) {
   return (
-    <ul className={`grid gap-x-8 ${light ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2'}`}>
+    <ul className={`grid gap-x-8 sm:grid-cols-2 ${className}`}>
       {content.dealership.benefits.map((b) => (
-        <li key={b.title} className={`border-t py-5 ${light ? 'border-white/30' : 'border-line'}`}>
-          <strong className={`block font-display text-lg font-semibold ${light ? 'text-white' : 'text-ink'}`}>{b.title}</strong>
-          <span className={light ? 'text-white/85' : 'text-ink-soft'}>{b.text.charAt(0).toUpperCase() + b.text.slice(1)}.</span>
+        <li key={b.title} className="border-t border-ink/25 py-4 leading-snug">
+          <strong className="block font-display text-xl font-bold">{b.title}</strong>
+          {b.text.charAt(0).toUpperCase() + b.text.slice(1)}.
         </li>
       ))}
     </ul>

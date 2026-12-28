@@ -17,7 +17,7 @@ export function AddToCart({ product, qty = 1, className = '', label = 'Add to ca
   return (
     <button
       type="button"
-      className={`btn ${added ? 'btn-primary' : 'btn-ink'} ${className}`}
+      className={`btn ${added ? 'btn-ink' : 'btn-primary'} ${className}`}
       onClick={() => {
         cart.add(product.slug, qty);
         setAdded(true);
@@ -35,48 +35,34 @@ export function AddToCart({ product, qty = 1, className = '', label = 'Add to ca
   );
 }
 
-/** The price as a paper tag clipped to the shelf edge. */
-export function PriceTag({ product, large = false }: { product: Product; large?: boolean }) {
-  if (product.price === null || product.price === undefined) return null;
-  return (
-    <span
-      className={`price-tag absolute z-10 bg-white font-display font-bold text-ink ${
-        large ? '-bottom-4 left-6 px-5 py-2.5 text-3xl sm:left-8' : '-bottom-3 left-3 px-3 py-1 text-lg sm:left-5 sm:text-xl'
-      }`}
-    >
-      Rs {product.price}
-    </span>
-  );
-}
-
-/** A product on the shop's shelf: it stands on the yellow edge, its price clipped under it. */
+/** A product on its own colour, then its name, how to eat it, the price and the button. */
 export function ProductCard({ product }: { product: Product }) {
   return (
     <li className="product-card flex min-w-0 flex-col">
       <Link to={`/products/${product.slug}/`} className="group block flex-1 text-ink no-underline hover:text-ink">
         <span className="relative block">
-          <Stage product={product} sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 50vw" className="aspect-[4/5] sm:aspect-square" />
+          <Stage product={product} sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 50vw" className="aspect-[4/5]" />
           {product.badge && (
-            <span className="absolute top-3 left-3 rounded-full bg-coal px-3 py-1 font-display text-xs font-medium text-white sm:left-5 sm:text-sm">{product.badge}</span>
-          )}
-          <span className="shelf-edge" aria-hidden="true" />
-          <PriceTag product={product} />
-        </span>
-        <span className="block px-3 pt-6 sm:px-5">
-          <span className="block font-display text-base leading-snug font-semibold text-ink group-hover:underline sm:text-xl">{product.name}</span>
-          {product.nameNp && (
-            <span className="block font-display text-base text-brand sm:text-lg" lang="ne">
-              {product.nameNp}
+            <span className="absolute top-3 left-3 rounded-lg bg-chilli px-2.5 pt-1 pb-0.5 font-display text-sm font-semibold text-white sm:top-4 sm:left-4 sm:text-base">
+              {product.badge}
             </span>
           )}
-          {product.pack && <span className="block text-sm text-ink-soft">{product.pack}</span>}
         </span>
+        <span className="mt-4 block font-display text-xl leading-tight font-bold text-ink group-hover:underline sm:text-[1.625rem]">{product.name}</span>
+        {product.nameNp && (
+          <span className="block font-display text-base text-brand sm:text-xl" lang="ne">
+            {product.nameNp}
+          </span>
+        )}
+        {product.pack && <span className="block text-base text-ink-soft">{product.pack}</span>}
+        {product.serve && <span className="mt-1 block leading-snug text-ink-soft max-sm:hidden">{product.serve}</span>}
       </Link>
-      <div className="px-3 pt-4 sm:px-5">
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        {product.price !== null && product.price !== undefined && <span className="font-display text-xl font-bold sm:text-2xl">Rs {product.price}</span>}
         {canBuy(product) ? (
-          <AddToCart product={product} className="min-h-11 w-full px-3 sm:w-auto sm:px-6" />
+          <AddToCart product={product} className="min-h-11 px-3 sm:px-5" />
         ) : (
-          <a href={`tel:${digits(content.contact.phone)}`} className="btn btn-ink min-h-11 w-full px-3 sm:w-auto sm:px-6">
+          <a href={`tel:${digits(content.contact.phone)}`} className="btn btn-primary min-h-11 px-3 sm:px-5">
             Call to order<span className="sr-only"> {product.name}</span>
           </a>
         )}
@@ -85,11 +71,10 @@ export function ProductCard({ product }: { product: Product }) {
   );
 }
 
-/** Products side by side with no gaps, so each row reads as one long shelf. */
 export function ProductGrid({ items }: { items: Product[] }) {
   if (items.length === 0) return <p className="text-lg text-ink-soft">No products in this category yet.</p>;
   return (
-    <ul className="grid grid-cols-2 gap-y-12 sm:gap-y-16 lg:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-3 lg:gap-x-8">
       {items.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}
