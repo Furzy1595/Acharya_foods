@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { categoryName, content, digits, npDigits, type Product } from '../content';
-import { Picture } from './Picture';
+import { content, digits, type Product } from '../content';
+import { Stage } from './ProductShot';
 import { canBuy, useCart } from '../lib/cart';
 import { CheckIcon } from './Icons';
 
@@ -35,74 +35,61 @@ export function AddToCart({ product, qty = 1, className = '', label = 'Add to ca
   );
 }
 
-/** The round price seal: रु and the price in Nepali numerals, in the jar-lid yellow. */
-export function PriceSeal({ price, large = false, inverse = false }: { price?: number | null; large?: boolean; inverse?: boolean }) {
-  if (price === null || price === undefined) return null;
+/** The price as a paper tag clipped to the shelf edge. */
+export function PriceTag({ product, large = false }: { product: Product; large?: boolean }) {
+  if (product.price === null || product.price === undefined) return null;
   return (
     <span
-      className={`absolute z-10 flex flex-col items-center justify-center rounded-full font-display shadow-lg ${inverse ? 'bg-white text-brand' : 'bg-sun text-coal'} ${
-        large ? 'top-6 right-6 size-28' : 'top-4 right-4 size-16'
+      className={`price-tag absolute z-10 bg-white font-display font-bold text-ink ${
+        large ? '-bottom-4 left-6 px-5 py-2.5 text-3xl sm:left-8' : '-bottom-3 left-3 px-3 py-1 text-lg sm:left-5 sm:text-xl'
       }`}
     >
-      <span className={`leading-none font-semibold ${large ? 'text-lg' : 'text-xs'}`} lang="ne">
-        रु
-      </span>
-      <span className={`leading-none font-bold ${large ? 'text-4xl' : 'text-xl'}`} lang="ne">
-        {npDigits(price)}
-      </span>
-      {large && <span className="mt-1 font-sans text-sm leading-none font-semibold">Rs {price}</span>}
+      Rs {product.price}
     </span>
   );
 }
 
-/** A shop-style card: the photo, the name in both languages, the price, and a way to order. */
+/** A product on the shop's shelf: it stands on the yellow edge, its price clipped under it. */
 export function ProductCard({ product }: { product: Product }) {
-  const hasPrice = product.price !== null && product.price !== undefined;
   return (
-    <li className="product-card reveal flex flex-col">
+    <li className="product-card flex min-w-0 flex-col">
       <Link to={`/products/${product.slug}/`} className="group block flex-1 text-ink no-underline hover:text-ink">
-        <div className="relative aspect-square overflow-hidden rounded-2xl bg-mist">
-          <Picture
-            file={product.image}
-            alt={`${product.name} — Acharya Foods`}
-            sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 50vw"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
-          />
+        <span className="relative block">
+          <Stage product={product} sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 50vw" className="aspect-[4/5] sm:aspect-square" />
           {product.badge && (
-            <span className="absolute top-3 left-3 rounded-md bg-coal px-2.5 py-1 font-display text-[0.7rem] font-semibold tracking-[0.12em] text-white uppercase sm:text-xs">
-              {product.badge}
+            <span className="absolute top-3 left-3 rounded-full bg-coal px-3 py-1 font-display text-xs font-medium text-white sm:left-5 sm:text-sm">{product.badge}</span>
+          )}
+          <span className="shelf-edge" aria-hidden="true" />
+          <PriceTag product={product} />
+        </span>
+        <span className="block px-3 pt-6 sm:px-5">
+          <span className="block font-display text-base leading-snug font-semibold text-ink group-hover:underline sm:text-xl">{product.name}</span>
+          {product.nameNp && (
+            <span className="block font-display text-base text-brand sm:text-lg" lang="ne">
+              {product.nameNp}
             </span>
           )}
-        </div>
-        <p className="mt-4 font-display text-[0.7rem] font-semibold tracking-[0.18em] text-ink-soft uppercase sm:text-xs">{categoryName(product.category)}</p>
-        <p className="mt-1 font-display text-lg leading-snug font-semibold text-ink group-hover:underline sm:text-xl">{product.name}</p>
-        {product.nameNp && (
-          <p className="font-display text-base font-medium text-brand sm:text-lg" lang="ne">
-            {product.nameNp}
-          </p>
-        )}
-        {hasPrice && (
-          <p className="mt-2 font-display text-lg font-bold text-ink">
-            Rs {product.price}
-            {product.pack && <span className="ml-2 text-sm font-medium text-ink-soft">{product.pack}</span>}
-          </p>
-        )}
+          {product.pack && <span className="block text-sm text-ink-soft">{product.pack}</span>}
+        </span>
       </Link>
-      {canBuy(product) ? (
-        <AddToCart product={product} className="mt-4 min-h-11 w-full px-3 text-[0.75rem] sm:text-[0.85rem]" />
-      ) : (
-        <a href={`tel:${digits(content.contact.phone)}`} className="btn btn-ink mt-4 min-h-11 w-full px-3 text-[0.75rem] sm:text-[0.85rem]">
-          Call to order<span className="sr-only"> {product.name}</span>
-        </a>
-      )}
+      <div className="px-3 pt-4 sm:px-5">
+        {canBuy(product) ? (
+          <AddToCart product={product} className="min-h-11 w-full px-3 sm:w-auto sm:px-6" />
+        ) : (
+          <a href={`tel:${digits(content.contact.phone)}`} className="btn btn-ink min-h-11 w-full px-3 sm:w-auto sm:px-6">
+            Call to order<span className="sr-only"> {product.name}</span>
+          </a>
+        )}
+      </div>
     </li>
   );
 }
 
+/** Products side by side with no gaps, so each row reads as one long shelf. */
 export function ProductGrid({ items }: { items: Product[] }) {
   if (items.length === 0) return <p className="text-lg text-ink-soft">No products in this category yet.</p>;
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-3 xl:gap-x-8">
+    <ul className="grid grid-cols-2 gap-y-12 sm:gap-y-16 lg:grid-cols-3">
       {items.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}

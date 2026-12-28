@@ -19,25 +19,12 @@ const STAGE: Record<string, string> = {
   seasoning: 'bg-stage-seasoning',
 };
 
-/** Strong colour for a big feature band. Each pair passes WCAG AA. */
-const BOLD: Record<string, { bg: string; text: string; soft: string }> = {
-  pickles: { bg: 'bg-brand', text: 'text-white', soft: 'text-white/85' },
-  spices: { bg: 'bg-sun', text: 'text-coal', soft: 'text-coal/80' },
-  flour: { bg: 'bg-wheat', text: 'text-coal', soft: 'text-coal/80' },
-  snacks: { bg: 'bg-leaf', text: 'text-white', soft: 'text-white/85' },
-  seasoning: { bg: 'bg-coal', text: 'text-white', soft: 'text-white/80' },
-};
-
 export function categoryNp(category: Category | string): string | undefined {
   return NP[typeof category === 'string' ? category : category.slug];
 }
 
 export function stageOf(slug: string) {
   return STAGE[slug] ?? 'bg-tint';
-}
-
-export function boldOf(slug: string) {
-  return BOLD[slug] ?? BOLD.seasoning;
 }
 
 export function productsIn(slug: string) {

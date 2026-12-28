@@ -1,9 +1,8 @@
 import { Link, useParams } from "react-router";
 import { categoryName, findProduct, products } from "../content";
 import { Heading } from "../components/Heading";
-import { ProductShot } from "../components/ProductShot";
-import { stageOf } from "../lib/categories";
-import { PriceSeal, ProductGrid } from "../components/ProductCard";
+import { Stage } from "../components/ProductShot";
+import { PriceTag, ProductGrid } from "../components/ProductCard";
 import { NotFound } from "./NotFound";
 import { AddToCart } from "../components/ProductCard";
 import { canBuy, MAX_QTY, useCart } from "../lib/cart";
@@ -20,7 +19,7 @@ function BuyBox({ product }: { product: Product }) {
   const btn =
     "flex size-12 items-center justify-center text-xl font-semibold text-ink hover:bg-mist disabled:opacity-40";
   return (
-    <div className="mt-8 rounded-2xl border border-line p-5 sm:p-6">
+    <div className="mt-8 border-t border-line pt-6">
       <p className="font-display text-3xl font-bold">
         Rs {product.price}
         {product.pack && (
@@ -31,7 +30,7 @@ function BuyBox({ product }: { product: Product }) {
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <div
-          className="flex items-center overflow-hidden rounded-xl border-[1.5px] border-ink"
+          className="flex items-center overflow-hidden rounded-full border-[1.5px] border-ink"
           role="group"
           aria-label="How many"
         >
@@ -60,10 +59,11 @@ function BuyBox({ product }: { product: Product }) {
             +
           </button>
         </div>
-        <AddToCart product={product} qty={qty} className="flex-1" />
+        <div className="flex w-full gap-3 sm:w-auto sm:flex-1">
+          <AddToCart product={product} qty={qty} className="flex-1 px-3" />
         <button
           type="button"
-          className="btn btn-primary flex-1"
+          className="btn btn-primary flex-1 px-3"
           onClick={() => {
             cart.add(product.slug, qty);
             navigate("/cart/");
@@ -71,6 +71,7 @@ function BuyBox({ product }: { product: Product }) {
         >
           Buy now
         </button>
+        </div>
       </div>
       <p className="mt-3 text-sm text-ink-soft">
         Cash on delivery. We call you to confirm the delivery charge before we
@@ -117,36 +118,34 @@ export function ProductPage() {
             </Link>
           </nav>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-            <div
-              className={`relative flex aspect-square items-center justify-center self-start overflow-hidden rounded-[2.5rem] ${stageOf(product.category)}`}
-            >
-              <ProductShot
+            <div className="relative self-start lg:sticky lg:top-28">
+              <Stage
                 product={product}
-                sizes="(min-width: 1024px) 460px, 80vw"
+                sizes="(min-width: 1024px) 560px, 90vw"
                 eager
-                className="h-[90%] w-[94%]"
-                photoClassName="absolute inset-0 h-full w-full object-cover"
+                className="aspect-square"
               />
-              <PriceSeal price={product.price} large />
+              <span className="shelf-edge" aria-hidden="true" />
+              <PriceTag product={product} large />
             </div>
             <div className="lg:pt-4">
               {product.badge && (
-                <p className="inline-block rounded-full bg-sun px-4 py-1 font-display font-semibold text-coal">
+                <p className="inline-block rounded-full bg-sun px-4 py-1 font-display font-medium text-coal">
                   {product.badge}
                 </p>
               )}
               <h1 className="mt-4 flex flex-col gap-1">
+                <span className="text-[2.25rem] text-ink sm:text-6xl">
+                  {product.name}
+                </span>
                 {product.nameNp && (
                   <span
-                    className="text-[clamp(3rem,9vw,5rem)] leading-[1] text-brand"
+                    className="text-2xl leading-normal font-medium tracking-normal text-brand sm:text-3xl"
                     lang="ne"
                   >
                     {product.nameNp}
                   </span>
                 )}
-                <span className="text-[2rem] text-ink sm:text-[2.5rem]">
-                  {product.name}
-                </span>
               </h1>
               {product.pack && (
                 <p className="mt-2 font-semibold text-ink-soft">
@@ -198,7 +197,7 @@ export function ProductPage() {
                   </a>
                 </p>
               )}
-              <p className="mt-6 border-l-4 border-leaf pl-4 text-ink-soft">
+              <p className="mt-6 text-ink-soft">
                 No artificial colours, flavours or preservatives.
               </p>
             </div>
@@ -206,7 +205,7 @@ export function ProductPage() {
         </div>
       </section>
 
-      <section className="border-t border-line py-16 sm:py-20">
+      <section className="py-16 sm:py-20">
         <div className="wrap">
           <div className="mb-10">
             <Heading

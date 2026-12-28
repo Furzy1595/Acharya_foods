@@ -6,7 +6,7 @@ export function FormPage({ side, form, formId }: { side: ReactNode; form: ReactN
     <section className="py-12 sm:py-16">
       <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <div>{side}</div>
-        <div id={formId} className="scroll-mt-28 self-start rounded-[2rem] bg-tint p-6 sm:p-10">
+        <div id={formId} className="scroll-mt-28 self-start rounded-2xl bg-tint p-6 sm:p-10">
           {form}
         </div>
       </div>

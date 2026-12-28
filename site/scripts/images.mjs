@@ -61,7 +61,7 @@ for (const file of cutFiles) {
   const base = path.parse(file).name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const image = sharp(src, { failOn: 'none' });
   const { width, height } = await image.metadata();
-  const widths = [400, 800].filter((w) => w <= width);
+  const widths = [240, 400, 600, 900].filter((w) => w <= width);
   if (widths.length === 0) widths.push(width);
   const variants = [];
   for (const w of widths) {
@@ -74,6 +74,45 @@ for (const file of cutFiles) {
   }
   cutouts[base] = { width, height, variants };
 }
+// Link previews and search pictures made from the cut-outs: the product standing on its shelf
+// (1200 x 630), the product alone on white (1000 x 1000), and the range side by side.
+const site = JSON.parse(await fs.readFile(path.join(root, 'content/site.json'), 'utf8'));
+const STAGE = { pickles: '#d3ecc6', spices: '#ffe08f', flour: '#efe2c8', snacks: '#fbd9a5', seasoning: '#ffd3c2' };
+const SUN = '#ffc928';
+const GREEN = '#0f7d0d';
+const baseOf = (file) => path.parse(file ?? '').name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const cutFile = (base) => path.join(cutDir, `${base}.png`);
+const standing = async (base, height, floor, centre) => {
+  const { data, info } = await sharp(cutFile(base)).resize({ height }).png().toBuffer({ resolveWithObject: true });
+  return { input: data, left: Math.round(centre - info.width / 2), top: floor - info.height };
+};
+const shelf = (color, width, height, floor) =>
+  sharp({ create: { width, height, channels: 3, background: color } }).composite([
+    { input: { create: { width, height: height - floor, channels: 3, background: SUN } }, left: 0, top: floor },
+  ]).png().toBuffer();
+const jpeg = (img, name) => img.jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(outDir, name));
+for (const p of site.products ?? []) {
+  const base = baseOf(p.image);
+  if (!cutouts[base] || !manifest[p.image]) continue;
+  const square = `${base}-square.jpg`;
+  wanted.add(square);
+  manifest[p.image].square = `/media/${square}`;
+  const white = sharp({ create: { width: 1000, height: 1000, channels: 3, background: '#ffffff' } });
+  await jpeg(white.composite([await standing(base, 880, 940, 500)]), square);
+  await jpeg(sharp(await shelf(STAGE[p.category] ?? '#e7f4e1', 1200, 630, 590)).composite([await standing(base, 530, 592, 600)]), `${base}-share.jpg`);
+}
+const row = [...(site.products ?? [])].map((p) => ({ base: baseOf(p.image), pickle: p.category === 'pickles' })).filter((p) => cutouts[p.base]);
+const jars = row.filter((p) => p.pickle).slice(0, 3);
+const packs = row.filter((p) => !p.pickle).slice(0, 2);
+if (jars.length === 3 && packs.length === 2) {
+  const at = [[packs[0], 440, 190], [packs[1], 440, 1010], [jars[1], 470, 400], [jars[2], 470, 800], [jars[0], 530, 600]];
+  const layers = [];
+  for (const [p, h, x] of at) layers.push(await standing(p.base, h, 592, x));
+  wanted.add('range-share.jpg');
+  await jpeg(sharp(await shelf(GREEN, 1200, 630, 590)).composite(layers), 'range-share.jpg');
+  manifest.range = { width: 1200, height: 630, variants: [{ w: 1200, src: '/media/range-share.jpg' }], share: '/media/range-share.jpg' };
+}
+
 await fs.writeFile(path.join(path.dirname(manifestFile), 'cutouts.json'), JSON.stringify(cutouts, null, 2) + '\n');
 
 // Remove pictures that are no longer in content/media or content/cutouts.

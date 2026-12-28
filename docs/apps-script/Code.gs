@@ -41,12 +41,15 @@ function doGet() {
 /** The website sends each form here. */
 function doPost(e) {
   try {
-    var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var raw = (e && e.postData && e.postData.contents) || '{}';
+    if (raw.length > 20000) return json_({ ok: false, refused: true, error: 'This message is too long.' });
+    var data = JSON.parse(raw);
 
     // Robots: a hidden box people never see, and forms filled faster than a person can.
     if (data.website || (typeof data.elapsedMs === 'number' && data.elapsedMs < 1500)) return json_({ ok: true });
     if (tooMany_()) return json_({ ok: false, refused: true, error: 'Too many messages in a short time. Please call us or try again in a few minutes.' });
 
+    clean_(data);
     var problem = check_(data);
     if (problem) return json_({ ok: false, refused: true, error: problem });
 
@@ -68,6 +71,45 @@ function doPost(e) {
 }
 
 // ------------------------------------------------------------------ checks and records
+
+/**
+ * Anyone can post here, not only our website, so every text is cut to a sensible length first and
+ * the order's numbers are made into real numbers again.
+ */
+function clean_(d) {
+  var limits = { name: 80, phone: 30, email: 120, subject: 150, message: 3000, businessName: 120, location: 120, page: 200 };
+  Object.keys(limits).forEach(function (k) {
+    if (d[k] !== undefined) d[k] = String(d[k] == null ? '' : d[k]).slice(0, limits[k]);
+  });
+  // These go into the confirmation email's words: no web addresses and no new lines.
+  ['name', 'businessName', 'location'].forEach(function (k) {
+    if (d[k]) d[k] = d[k].replace(/[\r\n\t]+/g, ' ').replace(/(https?:\/\/|www\.)\S*/gi, '').trim();
+  });
+  d.lines = (Array.isArray(d.lines) ? d.lines : []).slice(0, 30).map(function (l) {
+    return Array.isArray(l) ? [String(l[0]).slice(0, 60), String(l[1] == null ? '' : l[1]).slice(0, 4000)] : null;
+  });
+  if (d.type === 'order' && d.order) {
+    var o = d.order;
+    ['address', 'city', 'payment'].forEach(function (k) { o[k] = String(o[k] == null ? '' : o[k]).slice(0, 200); });
+    if (Array.isArray(o.lines)) {
+      o.lines = o.lines.slice(0, 51).map(function (l) {
+        l = l || {};
+        return {
+          name: String(l.name || '').slice(0, 80),
+          qty: Math.min(Math.max(Math.floor(Number(l.qty)) || 0, 0), 50),
+          price: Math.max(Number(l.price) || 0, 0),
+        };
+      }).filter(function (l) { return l.name && l.qty; });
+      // Added up here, not taken from the browser.
+      o.subtotal = o.lines.reduce(function (n, l) { return n + l.qty * l.price; }, 0);
+    }
+  }
+}
+
+/** For the sheet: a text that starts like a formula (= + - @) is stored as plain text and never runs. */
+function cell_(v) {
+  return typeof v === 'string' && /^[\s]*[=+\-@]/.test(v) ? "'" + v : v;
+}
 
 function check_(d) {
   var types = ['order', 'dealer', 'customer', 'support'];
@@ -134,17 +176,17 @@ function record_(d, ref) {
       when, ref, d.name, "'" + (d.phone || ''), d.email || '',
       o.lines.map(function (l) { return l.qty + ' × ' + l.name; }).join(', '),
       o.subtotal, o.address + ', ' + o.city, o.payment, d.message || '', 'New',
-    ]);
+    ].map(cell_));
   } else if (d.type === 'dealer') {
     ss.getSheetByName('Dealers').appendRow([
       when, ref, d.name, "'" + (d.phone || ''), d.email || '', d.businessName || '', label_(d, 'Type of business'),
       d.location || '', label_(d, 'Would like to stock'), d.message || '', 'New',
-    ]);
+    ].map(cell_));
   } else {
     ss.getSheetByName('Messages').appendRow([
       when, ref, d.type === 'support' ? 'Support' : 'Message', d.name, "'" + (d.phone || ''), d.email || '',
       d.subject || '', label_(d, 'Product'), d.message || '', d.page || '', 'New',
-    ]);
+    ].map(cell_));
   }
 }
 

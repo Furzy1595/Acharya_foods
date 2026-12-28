@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Link, useLocation } from "react-router";
 import { content, digits, products } from "../content";
-import { Picture } from "../components/Picture";
+import { Stage } from "../components/ProductShot";
 import { CheckIcon, MailIcon, PhoneIcon } from "../components/Icons";
 import { canBuy, MAX_QTY, useCart } from "../lib/cart";
 import { isConnected, orderText, sendInquiry, type Order } from "../lib/api";
@@ -185,7 +185,7 @@ export function CartPage() {
             <span className="mt-10 inline-flex size-16 items-center justify-center rounded-full bg-leaf text-white">
               <CheckIcon />
             </span>
-            <h1 className="mt-5 text-[2.5rem] sm:text-5xl">
+            <h1 className="mt-5 text-[2rem] sm:text-[2.75rem]">
               {status.via === "sent"
                 ? "Thank you, your order is in"
                 : "Almost done: send us your order"}
@@ -264,7 +264,7 @@ export function CartPage() {
     <section className="py-12 sm:py-16">
       <div className="wrap">
         <Steps at={cart.lines.length ? 2 : 1} />
-        <h1 className="mt-8 text-[2.5rem] sm:text-5xl">Your cart</h1>
+        <h1 className="mt-8 text-[2rem] sm:text-[2.75rem]">Your cart</h1>
 
         {!cart.ready ? (
           <p className="mt-6 text-lg text-ink-soft">Opening your cart…</p>
@@ -281,14 +281,9 @@ export function CartPage() {
                   <li key={product.slug} className="flex gap-4 py-5">
                     <Link
                       to={`/products/${product.slug}/`}
-                      className="block size-24 shrink-0 overflow-hidden rounded-xl bg-mist sm:size-28"
+                      className="block size-24 shrink-0 sm:size-28"
                     >
-                      <Picture
-                        file={product.image}
-                        alt={product.name}
-                        sizes="120px"
-                        className="h-full w-full object-cover"
-                      />
+                      <Stage product={product} sizes="110px" className="h-full" />
                     </Link>
                     <div className="flex flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>
@@ -349,7 +344,7 @@ export function CartPage() {
                 in Nepal. You pay nothing now.
               </p>
               <Link to="/products/" className="mt-6 inline-block font-semibold">
-                ← Add more products
+                Add more products
               </Link>
             </div>
 
@@ -547,9 +542,9 @@ function Quantity({
   onChange: (n: number) => void;
 }) {
   const btn =
-    "flex size-10 items-center justify-center text-xl font-semibold text-ink hover:bg-mist disabled:opacity-40";
+    "flex size-11 items-center justify-center text-xl font-semibold text-ink hover:bg-mist disabled:opacity-40";
   return (
-    <div className="flex items-center overflow-hidden rounded-xl border-[1.5px] border-ink">
+    <div className="flex items-center overflow-hidden rounded-full border-[1.5px] border-ink">
       <button
         type="button"
         className={btn}
@@ -634,21 +629,17 @@ function EmptyCart() {
             <li key={p.slug} className="flex flex-col gap-3">
               <Link
                 to={`/products/${p.slug}/`}
-                className="block aspect-square overflow-hidden rounded-2xl bg-mist"
+                className="group block"
               >
-                <Picture
-                  file={p.image}
-                  alt={p.name}
-                  sizes="300px"
-                  className="h-full w-full object-cover"
-                />
+                <Stage product={p} sizes="300px" className="aspect-square" />
+                <span className="shelf-edge" aria-hidden="true" />
               </Link>
               <p className="font-display text-lg font-semibold">
-                {p.name} · Rs {p.price}
+                {p.name}, Rs {p.price}
               </p>
               <AddToCart
                 product={p}
-                className="min-h-11 w-full text-[0.8rem]"
+                className="min-h-11 w-full"
               />
             </li>
           ))}

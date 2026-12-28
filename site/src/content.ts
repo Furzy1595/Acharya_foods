@@ -85,7 +85,7 @@ export interface SiteContent {
       stampNp?: string[];
       stampText?: string;
     };
-    story: { lead: string; title: string; paragraphs: string[]; steps: { np: string; text: string }[] };
+    story: { /** The photo beside the story; without one the hero photo shows. */ image?: string; imageAlt?: string; lead: string; title: string; paragraphs: string[]; steps: { np: string; text: string }[] };
   };
   categories: Category[];
   products: Product[];
@@ -108,7 +108,10 @@ export interface MediaInfo {
   width: number;
   height: number;
   variants: { w: number; src: string }[];
+  /** 1200 × 630, for link previews. */
   share: string;
+  /** The product alone on white, for search engines. Only products with a cut-out have it. */
+  square?: string;
 }
 
 /** Small typographic care for every line of content: real apostrophes, and a dash never starts a line. */
@@ -127,7 +130,7 @@ export const content = polish(raw as SiteContent);
 export const media = mediaRaw as Record<string, MediaInfo>;
 
 /** Products cut out of their photos (content/cutouts), keyed by the photo's name without its extension. */
-export const cutouts = cutoutsRaw as Record<string, Omit<MediaInfo, 'share'>>;
+export const cutouts = cutoutsRaw as Record<string, Omit<MediaInfo, 'share' | 'square'>>;
 
 export function cutoutFor(file: string | undefined) {
   if (!file) return undefined;
