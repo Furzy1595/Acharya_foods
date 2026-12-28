@@ -211,7 +211,7 @@ await check('security: every page says where scripts may come from and where for
   for (const url of [...routes, '/cart/']) {
     const html = fs.readFileSync(path.join(root, 'dist', url, 'index.html'), 'utf8');
     const policy = html.match(/http-equiv="Content-Security-Policy" content="(.*?)"/)?.[1] ?? '';
-    expect(policy.includes("script-src 'self';") && policy.includes("object-src 'none'") && policy.includes("base-uri 'self'"), `${url}: security policy missing or too loose`);
+    expect(policy.includes("script-src 'self' https://static.cloudflareinsights.com;") && policy.includes("object-src 'none'") && policy.includes("base-uri 'self'"), `${url}: security policy missing or too loose`);
     expect(/<!--email_off--><div id="root">[\s\S]*<\/div><!--\/email_off-->/.test(html), `${url}: the marks that stop Cloudflare from rewriting the email address are missing`);
     expect(html.indexOf('Content-Security-Policy') < html.indexOf('<script'), `${url}: the policy comes after a script`);
     expect((html.match(/<script(?![^>]*(src=|ld\+json))/g) ?? []).length === 0, `${url}: has a script written into the page`);
@@ -403,6 +403,27 @@ await check('support form: needs a phone or an email; then arrives with product,
   await page.getByRole('heading', { name: 'Request sent' }).waitFor();
   const got = api.state.received.at(-1);
   expect(got.type === 'support' && got.productSlug === 'chilli-pickle' && got.boughtAt === 'Bhatbhateni, Bharatpur' && got.packDetails === 'B-114', `system got ${JSON.stringify(got)}`);
+  await context.close();
+});
+
+await check('slow connection: words typed and boxes ticked before the page is ready are kept and sent', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const page = await context.newPage();
+  let letGo;
+  const held = new Promise((r) => (letGo = r));
+  await page.route('**/assets/*.js', async (route) => { await held; await route.continue(); });
+  await page.goto(`${site.url}/dealership/`, { waitUntil: 'commit' });
+  await field(page, 'Your name').fill('Bina');
+  await field(page, 'Phone').fill('9855555555');
+  await field(page, 'Type of business').selectOption('retail');
+  await page.getByRole('checkbox', { name: /Mango Pickle/ }).check();
+  expect(await page.getByRole('button', { name: 'Send application' }).isDisabled(), 'the form can be sent before the page is ready');
+  letGo();
+  await field(page, 'Location').fill('Pokhara, Kaski');
+  await page.getByRole('button', { name: 'Send application' }).click();
+  await page.getByRole('heading', { name: 'Application sent' }).waitFor();
+  const got = api.state.received.at(-1);
+  expect(got.name === 'Bina' && got.phone === '9855555555' && got.businessType === 'retail' && got.location === 'Pokhara, Kaski' && JSON.stringify(got.interestedIn) === '["mango-pickle"]', `system got ${JSON.stringify(got)}`);
   await context.close();
 });
 
