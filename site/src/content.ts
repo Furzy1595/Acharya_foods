@@ -49,6 +49,20 @@ export interface Meal {
   products: string[];
 }
 
+/** One policy page, e.g. /privacy/. "[Owner: …]" in the text marks something still to be filled in. */
+export interface PolicyPage {
+  /** Its address. Never change it once published. */
+  slug: string;
+  /** The short name used in links. */
+  name: string;
+  title: string;
+  titleNp?: string;
+  /** For search engines, 70 to 160 characters. */
+  description: string;
+  intro: string;
+  sections: { heading: string; paragraphs?: string[]; list?: string[] }[];
+}
+
 export interface SiteContent {
   schemaVersion: number;
   publishedAt: string;
@@ -121,6 +135,16 @@ export interface SiteContent {
     intro: string;
     faqs: { question: string; answer: string }[];
   };
+  /** Privacy, refunds, delivery and terms. Leave it out and the pages and their links are not shown. */
+  policies?: {
+    updated?: string;
+    /** Shown above the policy links under the "Place order" button. */
+    checkoutNote: string;
+    businessTitle: string;
+    /** Registration numbers and the like, shown under every policy. */
+    business: { label: string; value: string }[];
+    pages: PolicyPage[];
+  };
 }
 
 export interface MediaInfo {
@@ -158,6 +182,7 @@ export function cutoutFor(file: string | undefined) {
 }
 
 export const products = content.products;
+export const policyPages = content.policies?.pages ?? [];
 
 /** Categories that have at least one product, in the order set in the business system. */
 export const categories = content.categories.filter((c) => products.some((p) => p.category === c.slug));
@@ -204,5 +229,6 @@ export function allRoutes(): string[] {
     '/dealership/',
     '/support/',
     '/contact/',
+    ...policyPages.map((p) => `/${p.slug}/`),
   ];
 }

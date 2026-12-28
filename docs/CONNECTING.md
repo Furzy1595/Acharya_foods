@@ -34,6 +34,7 @@ The business system writes the whole file each time. `schemaVersion` is `1`.
 | `products[]` | In the order they are shown: `id`, `slug` (the product's address, never change it once published), `name`, `nameNp`, `category`, `price` (rupees; leave out or `null` to show no price), `pack` (for example "400 g jar"; optional), `image` (a file name in `site/content/media/`), `description`; optional `serve` (one line on how to eat it), `serveImage` and `serveAlt` (the photo beside it) |
 | `dealership` | Wording, the list of benefits, the kinds of business offered in the form |
 | `support` | Wording and the questions and answers. An empty list hides "Asked often" |
+| `policies` | The privacy, refund, delivery and terms pages (`pages[]`: `slug`, `name`, `title`, `titleNp`, `description`, `intro`, `sections[]` with `heading`, `paragraphs`, `list`), the registration details under them (`business[]`) and the line at the checkout (`checkoutNote`). `[Owner: …]` marks a gap: the site is not published while one is left. **The business system must keep this part when it writes the file; without it the pages and their links disappear** |
 
 Photos go into `site/content/media/` as JPEG, PNG or WebP, any size; the build shrinks them. A photo
 that is no longer named in `site.json` should be removed from the folder.

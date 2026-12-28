@@ -81,6 +81,7 @@ async function open(base, url, viewport = { width: 1280, height: 800 }) {
   return { page, context, problems, status: response.status() };
 }
 
+const policies = content.policies?.pages ?? [];
 const routes = [
   '/',
   '/products/',
@@ -89,6 +90,7 @@ const routes = [
   '/dealership/',
   '/support/',
   '/contact/',
+  ...policies.map((p) => `/${p.slug}/`),
 ];
 const field = (page, label) => page.getByLabel(label, { exact: false });
 
@@ -185,7 +187,7 @@ await check('an address that does not exist shows the "not here" page with a way
 });
 
 await check('nothing is wider than the screen, and buttons are big enough for a thumb, from a 320 px phone to a 1920 px screen', async () => {
-  const kinds = ['/', '/products/', '/products/mixed-vegetable-pickle/', '/dealership/', '/support/', '/contact/', '/cart/'];
+  const kinds = ['/', '/products/', '/products/mixed-vegetable-pickle/', '/dealership/', '/support/', '/contact/', '/cart/', ...policies.map((p) => `/${p.slug}/`)];
   for (const width of [320, 360, 390, 600, 768, 1024, 1440, 1920]) {
     // Every page at this width at the same time; each check has its own window.
     const found = await Promise.all(
@@ -254,7 +256,7 @@ await check('Gmail script: a formula typed into a form is stored as text, and th
 await check('accessibility check (axe, WCAG 2 A and AA) on every kind of page, phone and computer', async () => {
   let checked = 0;
   for (const viewport of [{ width: 390, height: 800 }, { width: 1280, height: 800 }]) {
-    for (const url of ['/', '/products/', '/products/chatpat-masala/', '/dealership/', '/support/', '/contact/', '/cart/', '/no-such-page/']) {
+    for (const url of ['/', '/products/', '/products/chatpat-masala/', '/dealership/', '/support/', '/contact/', '/cart/', '/no-such-page/', ...policies.map((p) => `/${p.slug}/`)]) {
       const { page, context } = await open(site.url, url, viewport);
       if (url === '/cart/') {
         // A cart with things in it, and the checkout form showing its error messages.
@@ -275,6 +277,22 @@ await check('accessibility check (axe, WCAG 2 A and AA) on every kind of page, p
 });
 
 console.log('\nFinding things');
+await check('policies: linked from the footer of every page and from the checkout, without losing what was typed', async () => {
+  for (const slug of ['privacy', 'refunds', 'delivery', 'terms']) expect(policies.some((p) => p.slug === slug), `no ${slug} page`);
+  const { page, context } = await open(site.url, '/cart/');
+  await page.evaluate(() => localStorage.setItem('acharya-cart-v1', JSON.stringify({ 'mango-pickle': 1 })));
+  await page.reload();
+  await field(page, 'Your name').fill('Sita Sharma');
+  for (const p of policies) {
+    expect((await page.locator(`.site-footer a[href="/${p.slug}/"]`).count()) === 1, `${p.name} is not in the footer`);
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.locator(`form a[href="/${p.slug}/"]`).click()]);
+    await tab.getByRole('heading', { level: 1, name: p.title }).waitFor();
+    await tab.close();
+  }
+  expect((await field(page, 'Your name').inputValue()) === 'Sita Sharma', 'the form was emptied');
+  await context.close();
+});
+
 await check('home page: choosing "Pickles" shows only the pickles; a product opens its own page', async () => {
   const { page, context } = await open(site.url, '/');
   const pickles = content.products.filter((p) => p.category === 'pickles');

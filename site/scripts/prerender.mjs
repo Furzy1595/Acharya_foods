@@ -55,6 +55,15 @@ const page = (url) => {
   return template.replace('<!--app-head-->', `${preloads}\n    ${head}`).replace('<!--app-html-->', html);
 };
 
+// "[Owner: …]" marks a gap in the policies that only the owner can fill. Such a draft may be built and
+// looked at anywhere, but never published: on main the build stops and the live site stays as it is.
+const gaps = [...new Set(JSON.stringify(site).match(/\[Owner:[^\]]*\]/g) ?? [])];
+if (gaps.length) {
+  const message = `${gaps.length} gaps left for the owner in content/site.json:\n  ${gaps.join('\n  ')}`;
+  if (process.env.GITHUB_REF === 'refs/heads/main') throw new Error(message);
+  console.warn(`prerender: DRAFT, not for publishing. ${message}`);
+}
+
 const list = routes();
 for (const url of list) {
   const file = path.join(dist, url, 'index.html');
