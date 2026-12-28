@@ -25,6 +25,16 @@
 Wording for search lives in `site/content/site.json`: `site.title`, `site.description`,
 `site.keywords`, and per category `seoName`, `seoTag`, `intro`.
 
+## Cloudflare (in front of the live site)
+
+Checked on 28 December 2026. In the Cloudflare dashboard, for acharyafoods.com.np:
+
+- SSL/TLS → Edge Certificates: switch on **Always Use HTTPS**, then **HTTP Strict Transport Security**.
+- Rules → Transform Rules → Modify Response Header: set `X-Frame-Options` to `DENY` and
+  `X-Content-Type-Options` to `nosniff`. GitHub Pages cannot send these itself.
+- Security → Settings: **JavaScript Detections** can stay off; the site's own security rule blocks its script.
+- Email address obfuscation is switched off by marks in `site/index.html`, so nothing to do.
+
 ## Only the owner can do these — they matter most for ranking
 
 1. **Google Search Console** (search.google.com/search-console): add the domain
