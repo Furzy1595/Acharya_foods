@@ -30,12 +30,14 @@ const sendTo = [
   site.forms?.relay,
   site.forms?.gmailScript,
   process.env.VITE_GMAIL_SCRIPT,
+  'https://cloudflareinsights.com', // the visitor counter reports here
   'https://script.google.com',
   'https://script.googleusercontent.com', // Google answers Apps Script posts from here
 ].map(origin).filter(Boolean);
 const policy = [
   "default-src 'self'",
-  "script-src 'self'",
+  // Cloudflare, in front of the site, adds its visitor counter to every page.
+  "script-src 'self' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",

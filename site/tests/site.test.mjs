@@ -211,7 +211,7 @@ await check('security: every page says where scripts may come from and where for
   for (const url of [...routes, '/cart/']) {
     const html = fs.readFileSync(path.join(root, 'dist', url, 'index.html'), 'utf8');
     const policy = html.match(/http-equiv="Content-Security-Policy" content="(.*?)"/)?.[1] ?? '';
-    expect(policy.includes("script-src 'self';") && policy.includes("object-src 'none'") && policy.includes("base-uri 'self'"), `${url}: security policy missing or too loose`);
+    expect(policy.includes("script-src 'self' https://static.cloudflareinsights.com;") && policy.includes("object-src 'none'") && policy.includes("base-uri 'self'"), `${url}: security policy missing or too loose`);
     expect(/<!--email_off--><div id="root">[\s\S]*<\/div><!--\/email_off-->/.test(html), `${url}: the marks that stop Cloudflare from rewriting the email address are missing`);
     expect(html.indexOf('Content-Security-Policy') < html.indexOf('<script'), `${url}: the policy comes after a script`);
     expect((html.match(/<script(?![^>]*(src=|ld\+json))/g) ?? []).length === 0, `${url}: has a script written into the page`);
