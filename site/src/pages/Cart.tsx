@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useLocation } from "react-router";
-import { content, digits, products } from "../content";
+import { content, digits, policyPages, products } from "../content";
 import { Stage } from "../components/ProductShot";
 import { CheckIcon, MailIcon, PhoneIcon } from "../components/Icons";
 import { canBuy, MAX_QTY, useCart } from "../lib/cart";
@@ -272,20 +272,20 @@ export function CartPage() {
           <EmptyCart />
         ) : (
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-            <div>
+            <div className="min-w-0">
               <ul
                 className="divide-y divide-line border-y border-line"
                 aria-label="Products in your cart"
               >
                 {cart.lines.map(({ product, qty }) => (
-                  <li key={product.slug} className="flex gap-4 py-5">
+                  <li key={product.slug} className="flex gap-3 py-5 sm:gap-4">
                     <Link
                       to={`/products/${product.slug}/`}
-                      className="block size-24 shrink-0 sm:size-28"
+                      className="block size-16 shrink-0 min-[24rem]:size-24 sm:size-28"
                     >
                       <Stage product={product} sizes="110px" className="h-full" />
                     </Link>
-                    <div className="flex flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>
                         <Link
                           to={`/products/${product.slug}/`}
@@ -303,13 +303,13 @@ export function CartPage() {
                           {product.pack ? ` · ${product.pack}` : ""}
                         </p>
                       </div>
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <Quantity
                           name={product.name}
                           qty={qty}
                           onChange={(n) => cart.setQty(product.slug, n)}
                         />
-                        <p className="w-20 text-right font-display text-lg font-bold">
+                        <p className="font-display text-lg font-bold sm:w-20 sm:text-right">
                           Rs {(product.price ?? 0) * qty}
                         </p>
                       </div>
@@ -483,6 +483,27 @@ export function CartPage() {
               >
                 {sending ? "Placing your order…" : "Place order"}
               </button>
+              {/* New tabs, so what is typed in the form is not lost. */}
+              {content.policies && (
+                <div className="mt-3 text-sm text-ink-soft">
+                  <p>{content.policies.checkoutNote}</p>
+                  <ul className="flex flex-wrap gap-x-4">
+                    {policyPages.map((p) => (
+                      <li key={p.slug}>
+                        <a
+                          href={`/${p.slug}/`}
+                          target="_blank"
+                          rel="noopener"
+                          className="inline-flex min-h-11 items-center font-semibold"
+                        >
+                          {p.name}
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <p className="mt-3 text-sm text-ink-soft">
                 We use your details only for this order. Rather talk? Call{" "}
                 <a

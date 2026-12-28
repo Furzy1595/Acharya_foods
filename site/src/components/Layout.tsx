@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo.png';
-import { categories, content, digits } from '../content';
+import { categories, content, digits, policyPages } from '../content';
 import { seoFor } from '../seo';
 import { CloseIcon, MenuIcon, PhoneIcon } from './Icons';
 import { featured } from '../lib/categories';
@@ -261,6 +261,19 @@ function Shell() {
           </div>
         </div>
         <div className="site-footer__bottom border-t border-white/15">
+          {policyPages.length > 0 && (
+            <nav className="wrap pt-5" aria-label="Policies">
+              <ul className="flex flex-wrap gap-x-6">
+                {policyPages.map((p) => (
+                  <li key={p.slug}>
+                    <Link className="inline-flex min-h-11 items-center text-white/85 no-underline hover:text-white hover:underline" to={`/${p.slug}/`}>
+                      {p.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <div className="wrap flex flex-col gap-1 py-5 text-sm sm:flex-row sm:justify-between">
             <span>
               © {__BUILD_YEAR__} {site.name}. All rights reserved.
