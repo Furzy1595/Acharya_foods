@@ -272,20 +272,20 @@ export function CartPage() {
           <EmptyCart />
         ) : (
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-            <div>
+            <div className="min-w-0">
               <ul
                 className="divide-y divide-line border-y border-line"
                 aria-label="Products in your cart"
               >
                 {cart.lines.map(({ product, qty }) => (
-                  <li key={product.slug} className="flex gap-4 py-5">
+                  <li key={product.slug} className="flex gap-3 py-5 sm:gap-4">
                     <Link
                       to={`/products/${product.slug}/`}
-                      className="block size-24 shrink-0 sm:size-28"
+                      className="block size-16 shrink-0 min-[24rem]:size-24 sm:size-28"
                     >
                       <Stage product={product} sizes="110px" className="h-full" />
                     </Link>
-                    <div className="flex flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>
                         <Link
                           to={`/products/${product.slug}/`}
@@ -303,13 +303,13 @@ export function CartPage() {
                           {product.pack ? ` · ${product.pack}` : ""}
                         </p>
                       </div>
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <Quantity
                           name={product.name}
                           qty={qty}
                           onChange={(n) => cart.setQty(product.slug, n)}
                         />
-                        <p className="w-20 text-right font-display text-lg font-bold">
+                        <p className="font-display text-lg font-bold sm:w-20 sm:text-right">
                           Rs {(product.price ?? 0) * qty}
                         </p>
                       </div>

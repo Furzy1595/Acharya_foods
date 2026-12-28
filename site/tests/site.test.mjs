@@ -193,6 +193,12 @@ await check('nothing is wider than the screen, and buttons are big enough for a 
     const found = await Promise.all(
       kinds.map(async (url) => {
         const { page, context } = await open(site.url, url, { width, height: 800 });
+        if (url === '/cart/') {
+          // With things in it: the rows and the checkout form are what can be too wide.
+          await page.evaluate(() => localStorage.setItem('acharya-cart-v1', JSON.stringify({ 'mango-pickle': 12, 'mixed-vegetable-pickle': 1 })));
+          await page.reload();
+          await page.getByRole('button', { name: 'Place order' }).waitFor();
+        }
         const { over, small, thin } = await page.evaluate(() => ({
           over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           small: [...document.querySelectorAll('input:not([tabindex="-1"]):not([type=checkbox]), select, textarea')].filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16).length,
