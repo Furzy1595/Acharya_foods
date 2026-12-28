@@ -75,8 +75,20 @@ export function InquiryForm({ type, productSlug }: Props) {
   const { contact, dealership } = content;
   const connected = isConnected();
 
+  // On a slow connection people start typing before this script runs. The button waits for the
+  // script (otherwise the browser reloads the page and the words are lost), and what was already
+  // typed or ticked is picked up here.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     startedAt.current = Date.now();
+    const typed: Partial<Values> = {};
+    formRef.current?.querySelectorAll<HTMLInputElement>('[data-field]').forEach((el) => {
+      if (el.value) typed[el.dataset.field as keyof Values] = el.value;
+    });
+    const ticked = [...(formRef.current?.querySelectorAll<HTMLInputElement>('input[name="interested"]:checked') ?? [])].map((el) => el.value);
+    setValues((v) => ({ ...v, ...typed }));
+    if (ticked.length > 0) setInterested(ticked);
+    setReady(true);
   }, []);
 
   // Coming from a product page: say which product this is about.
@@ -307,6 +319,8 @@ export function InquiryForm({ type, productSlug }: Props) {
               <label key={p.slug} className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-line bg-white px-3 py-2.5 has-[:checked]:border-brand has-[:checked]:bg-sun-soft">
                 <input
                   type="checkbox"
+                  name="interested"
+                  value={p.slug}
                   className="mt-1 size-5 accent-leaf"
                   checked={interested.includes(p.slug)}
                   onChange={(e) =>
@@ -389,7 +403,7 @@ export function InquiryForm({ type, productSlug }: Props) {
         </p>
       )}
 
-      <button type="submit" className="btn btn-primary w-full text-lg" disabled={sending}>
+      <button type="submit" className={`btn btn-primary w-full text-lg ${ready ? '' : 'disabled:opacity-100'}`} disabled={sending || !ready}>
         {sending ? 'Sending…' : connected ? words.send : 'Send by email'}
       </button>
       <p className="text-sm text-ink-soft">

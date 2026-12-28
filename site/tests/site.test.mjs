@@ -406,6 +406,27 @@ await check('support form: needs a phone or an email; then arrives with product,
   await context.close();
 });
 
+await check('slow connection: words typed and boxes ticked before the page is ready are kept and sent', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const page = await context.newPage();
+  let letGo;
+  const held = new Promise((r) => (letGo = r));
+  await page.route('**/assets/*.js', async (route) => { await held; await route.continue(); });
+  await page.goto(`${site.url}/dealership/`, { waitUntil: 'commit' });
+  await field(page, 'Your name').fill('Bina');
+  await field(page, 'Phone').fill('9855555555');
+  await field(page, 'Type of business').selectOption('retail');
+  await page.getByRole('checkbox', { name: /Mango Pickle/ }).check();
+  expect(await page.getByRole('button', { name: 'Send application' }).isDisabled(), 'the form can be sent before the page is ready');
+  letGo();
+  await field(page, 'Location').fill('Pokhara, Kaski');
+  await page.getByRole('button', { name: 'Send application' }).click();
+  await page.getByRole('heading', { name: 'Application sent' }).waitFor();
+  const got = api.state.received.at(-1);
+  expect(got.name === 'Bina' && got.phone === '9855555555' && got.businessType === 'retail' && got.location === 'Pokhara, Kaski' && JSON.stringify(got.interestedIn) === '["mango-pickle"]', `system got ${JSON.stringify(got)}`);
+  await context.close();
+});
+
 await check('shop: "Buy now" on a product page sends the order to the system as a message', async () => {
   const product = content.products.find((p) => typeof p.price === 'number');
   const { page, context } = await open(site.url, `/products/${product.slug}/`);
